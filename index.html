@@ -1,0 +1,1410 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>岗位台账分析看板 · 深圳总部 2026-12-09</title>
+<style>
+:root{
+  --bg:#f4f6f9; --card:#fff; --ink:#111827; --ink2:#374151; --muted:#6b7280; --dim:#9ca3af;
+  --line:#eceef2; --line2:#e3e6ec; --soft:#f7f8fa;
+  --blue:#2f6bff; --blue2:#5b8bff; --blueSoft:#eef3ff; --blueLine:#d6e2ff;
+  --green:#16a34a; --greenSoft:#e9f8ef; --red:#ef4444; --redSoft:#fdeeee;
+  --amber:#f59e0b; --amberSoft:#fef6e7; --violet:#7c3aed;
+  --navy:#2f6bff; --navy2:#2f6bff; --teal:#14b8a6;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;padding:0;overflow:hidden}
+body{background:var(--bg);color:var(--ink);font-size:13px;line-height:1.5;
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",Segoe UI,sans-serif;
+  -webkit-font-smoothing:antialiased}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-thumb{background:#d8dde5;border-radius:5px;border:2px solid transparent;background-clip:content-box}
+::-webkit-scrollbar-thumb:hover{background:#c2c9d4;background-clip:content-box}
+::-webkit-scrollbar-track{background:transparent}
+
+.app{display:flex;height:100vh;overflow:hidden;max-width:none;margin:0}
+.wrap{flex:1 1 auto;min-width:0;height:100%;display:flex;flex-direction:column;max-width:none;margin:0}
+
+/* ---------- 左侧菜单 ---------- */
+.side{flex:0 0 192px;background:#fff;border-right:1px solid var(--line);display:flex;flex-direction:column;
+  min-width:0;position:relative;z-index:6}
+.brand{display:flex;align-items:center;gap:10px;padding:15px 16px 14px;border-bottom:1px solid var(--line)}
+.brand .logo{width:32px;height:32px;border-radius:9px;flex:0 0 auto;
+  background:linear-gradient(135deg,#2f6bff,#5b8bff);color:#fff;font-size:14px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(47,107,255,.30)}
+.brand b{display:block;font-size:13.5px;color:var(--ink);line-height:1.2;font-weight:700;white-space:nowrap}
+.brand i{display:block;font-style:normal;font-size:10.5px;color:var(--dim);margin-top:3px;white-space:nowrap}
+.nav{padding:10px;display:flex;flex-direction:column;gap:3px;flex:1 1 auto;min-height:0;overflow:auto}
+.navlab{font-size:10px;color:#b6bfcd;font-weight:600;letter-spacing:.8px;padding:6px 9px 5px}
+.navi{display:flex;align-items:center;gap:9px;width:100%;border:0;background:transparent;
+  border-radius:9px;padding:9px 11px;font-family:inherit;font-size:13px;font-weight:600;color:var(--ink2);
+  cursor:pointer;text-align:left;position:relative;transition:.15s;line-height:1.2}
+.navi svg{width:16px;height:16px;flex:0 0 16px;stroke:currentColor;fill:none;stroke-width:1.7;
+  stroke-linecap:round;stroke-linejoin:round;opacity:.9}
+.navi:hover{background:var(--soft);color:var(--ink)}
+.navi.on{background:var(--blueSoft);color:var(--blue)}
+.navi.on::before{content:"";position:absolute;left:0;top:50%;transform:translateY(-50%);
+  width:3px;height:17px;border-radius:0 3px 3px 0;background:var(--blue)}
+.navi .cnt{margin-left:auto;font-size:10.5px;font-weight:600;color:#b6bfcd;font-variant-numeric:tabular-nums}
+.navi.on .cnt{color:var(--blue)}
+.sidefoot{padding:10px 16px 13px;border-top:1px solid var(--line);font-size:10px;color:#b6bfcd;line-height:1.7}
+
+/* ---------- 视图切换 ---------- */
+.content:not(.on){display:none}
+.content{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:12px;padding:12px 16px 10px}
+
+/* ---------- 顶部白条 ---------- */
+header{flex:0 0 auto;display:flex;align-items:center;gap:14px;padding:12px 20px;background:#fff;
+  border-bottom:1px solid var(--line)}
+header>div:first-child{min-width:0;overflow:hidden}
+h1{font-size:20px;margin:0;font-weight:700;letter-spacing:-.2px;color:var(--ink);white-space:nowrap}
+h1 span{color:var(--dim);font-weight:500;font-size:14px;margin-left:4px}
+.sub{font-size:11.5px;color:var(--dim);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hright{margin-left:auto;display:flex;align-items:center;gap:10px;flex:0 0 auto}
+.topfilter{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line2);
+  border-radius:10px;padding:0 10px;height:36px}
+.topfilter .lab{font-size:11.5px;font-weight:500;color:var(--dim);padding-right:9px;border-right:1px solid var(--line)}
+.topfilter .fld{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+.topfilter select{font-family:inherit;font-size:12.5px;padding:3px 6px;border:0;border-radius:6px;
+  background:transparent;color:var(--ink);outline:none;height:26px;min-width:186px;cursor:pointer;
+  font-weight:600;appearance:none;padding-right:2px}
+.topfilter select:focus{background:var(--soft)}
+.topfilter .hint{font-size:11px;color:var(--dim);white-space:nowrap}
+.btn{border:1px solid var(--line2);background:#fff;border-radius:9px;padding:0 12px;font-size:12.5px;
+  cursor:pointer;color:var(--ink2);font-family:inherit;height:32px;transition:.15s;font-weight:500}
+.btn:hover{border-color:#c9d3e4;background:#fafbfd;color:var(--ink)}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600}
+.btn.primary:hover{background:#2559dd;border-color:#2559dd}
+.spacer{flex:1}
+.pill{background:var(--blueSoft);border:1px solid var(--blueLine);color:var(--blue);border-radius:20px;
+  padding:4px 12px;font-size:11.5px;font-weight:600;white-space:nowrap}
+.chip{background:var(--amberSoft);border:1px solid #fbe3b7;color:#a16207;font-size:11px;
+  padding:3px 9px;border-radius:20px;white-space:nowrap}
+
+/* ---------- KPI ---------- */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;flex:0 0 auto}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px 13px;
+  position:relative;cursor:pointer;transition:.18s;text-align:left;font-family:inherit;color:inherit;
+  box-shadow:0 1px 2px rgba(16,24,40,.04)}
+.kpi:hover{border-color:var(--blueLine);box-shadow:0 6px 20px rgba(47,107,255,.10)}
+.kpi .t{font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.kpi .t .go{margin-left:auto;font-size:10.5px;color:#c3cbd8}
+.kpi:hover .t .go{color:var(--blue)}
+.kpi .v{font-size:32px;font-weight:750;line-height:1.1;letter-spacing:-1px;font-variant-numeric:tabular-nums;
+  color:var(--ink);margin-top:2px}
+.kpi .v em{font-style:normal;font-size:13px;font-weight:600;color:var(--muted);margin-left:4px;letter-spacing:0}
+.kpi .subs{display:flex;gap:22px;margin-top:11px;padding-top:10px;border-top:1px dashed var(--line);
+  flex-wrap:wrap}
+.kpi .subs>span{display:flex;flex-direction:column;line-height:1.25}
+.kpi .subs i{font-style:normal;font-size:11px;color:var(--dim)}
+.kpi .subs b{font-size:15px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;margin-top:1px}
+.kpi .triple{display:flex;margin-top:11px;padding-top:10px;border-top:1px dashed var(--line)}
+.kpi .triple>div{flex:1}
+.kpi .triple>div+div{border-left:1px solid var(--line);padding-left:12px}
+.kpi .triple i{display:block;font-style:normal;font-size:11px;color:var(--dim);margin-bottom:2px}
+.kpi .triple b{display:block;font-size:22px;font-weight:750;font-variant-numeric:tabular-nums;color:var(--ink);line-height:1.15}
+.kpi .triple b.over{color:var(--red)} .kpi .triple b.under{color:var(--amber)} .kpi .triple b.zero{color:var(--muted)}
+.kpi .meta{font-size:10.5px;color:var(--dim);margin-top:7px}
+.kpi .barline{display:flex;align-items:center;gap:9px;margin-top:6px;font-size:11px;color:var(--dim)}
+.kpi .barline .bar{flex:1;height:6px;border-radius:3px;background:#eef0f4;overflow:hidden;min-width:40px}
+.kpi .barline .bar>i{display:block;height:100%;border-radius:3px}
+.kpi .barline b{font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
+
+/* ---------- 主区 ---------- */
+.main{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;flex:1 1 auto;min-height:0;align-items:stretch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;min-height:0;overflow:hidden;
+  display:flex;flex-direction:column;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+
+/* ---------- 面板 ---------- */
+.panel{min-width:0}
+.ptabs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:9px 14px;background:#f8f9fb;
+  border-bottom:1px solid var(--line);flex:0 0 auto}
+.ptab{border:1px solid transparent;background:transparent;border-radius:9px;padding:6px 14px;font-size:12.5px;
+  cursor:pointer;color:var(--muted);font-family:inherit;font-weight:600;transition:.15s}
+.ptab:hover{background:#eef1f6;color:var(--ink2)}
+.ptab.on{background:#fff;color:var(--blue);border-color:var(--blueLine);font-weight:700;
+  box-shadow:0 1px 3px rgba(16,24,40,.09)}
+.ptab .n{opacity:.8;font-size:10.5px;margin-left:5px;font-variant-numeric:tabular-nums}
+.pfilters{display:flex;flex-wrap:wrap;gap:9px;align-items:center;padding:10px 14px;
+  border-bottom:1px solid var(--line);flex:0 0 auto}
+.pfilters select,.pfilters input{font-family:inherit;font-size:12px;padding:4px 9px;border:1px solid var(--line2);
+  border-radius:8px;background:#fff;color:var(--ink);outline:none;height:30px}
+.pfilters input{min-width:132px;max-width:168px}
+.pfilters select{max-width:190px}
+.pfilters select:focus,.pfilters input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(47,107,255,.12)}
+.pfilters .fld{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted)}
+.pfilters .fld>span{white-space:nowrap}
+.pfilters .btn{height:30px;font-size:12px;padding:0 11px}
+.mini2{border:1px solid var(--blueLine);background:var(--blueSoft);color:var(--blue);
+  border-radius:7px;font-size:11px;font-family:inherit;font-weight:600;padding:3px 9px;cursor:pointer;
+  transition:.15s;white-space:nowrap}
+.mini2:hover{background:var(--blue);border-color:var(--blue);color:#fff}
+.ptab[data-v="dept"] .n:empty,.ptab[data-v="post"] .n:empty{display:none}
+
+#paneTable{display:flex;flex-direction:column;flex:1 1 auto;min-height:0}
+.scroll{flex:1 1 auto;min-height:0;overflow:auto}
+
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:12px}
+th,td{padding:7px 11px;text-align:left;border-bottom:1px solid #f2f4f7;white-space:nowrap;
+  font-variant-numeric:tabular-nums}
+thead th{position:sticky;top:0;background:#fafbfc;z-index:2;font-weight:600;color:#8994a6;
+  border-bottom:1px solid var(--line);font-size:11px;letter-spacing:.3px}
+tbody tr{transition:background .1s}
+tbody tr:hover{background:#f7faff}
+tbody tr.z{background:#fcfcfd}
+td.num{text-align:right} td.c{text-align:center}
+.tag2{display:inline-block;font-size:10.5px;padding:2px 8px;border-radius:20px;font-weight:600}
+.tag2.md{background:var(--redSoft);color:#c0392b;border:1px solid #fad4d2}
+.tag2.sd{background:var(--greenSoft);color:#15803d;border:1px solid #cbeed8}
+.tag2.no{background:var(--amberSoft);color:#a16207;border:1px solid #fbe3b7}
+.tag2.si{background:var(--blueSoft);color:#2559dd;border:1px solid var(--blueLine)}
+.empty{padding:40px 16px;text-align:center;color:var(--dim);font-size:12.5px}
+#dtbl td.wrap{white-space:normal;line-height:1.5;min-width:150px;max-width:232px;color:#6b7787}
+#dtbl td.scol{min-width:178px}
+.pager{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:9px 14px;border-top:1px solid var(--line);
+  font-size:11.5px;color:var(--muted);flex:0 0 auto}
+.pager .pg{min-width:29px;height:28px;border:1px solid var(--line2);background:#fff;border-radius:7px;
+  cursor:pointer;font-size:12px;color:var(--ink2);font-family:inherit}
+.pager .pg:hover{border-color:var(--blue);color:var(--blue)}
+.pager .pg.on{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:650}
+.pager .pg:disabled{opacity:.4;cursor:not-allowed}
+
+/* ---------- 图表 ---------- */
+.charts{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;padding:0;
+  flex:1 1 auto;min-height:0}
+.cbox{padding:11px 14px 5px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);
+  display:flex;flex-direction:column;min-height:0}
+.cbox:nth-child(2n){border-right:0}
+.cbox:nth-child(n+3){border-bottom:0}
+.cbox h2{font-size:13px;margin:0 0 3px;font-weight:650;display:flex;align-items:center;gap:8px;color:var(--ink);flex:0 0 auto}
+.cbox h2::before{content:"";width:3px;height:12px;background:var(--blue);border-radius:2px}
+.cbox h2 small{font-weight:400;color:var(--dim);font-size:10.5px;margin-left:auto}
+.chart{flex:1 1 auto;min-height:110px;width:100%}
+.fallback{flex:1;display:none;align-items:center;justify-content:center;color:var(--dim);font-size:12px;
+  text-align:center;padding:20px}
+
+/* ---------- 岗位职责分析 ---------- */
+.dgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;flex:0 0 auto}
+.dcard{min-height:0}
+.dhead{display:flex;align-items:center;gap:8px;padding:11px 14px;border-bottom:1px solid var(--line);flex:0 0 auto}
+.dhead b{font-size:13px;color:var(--ink);font-weight:650}
+.dhead .s{font-size:10.5px;color:var(--dim);margin-left:auto}
+.bars{padding:8px 14px 12px;max-height:206px;overflow:auto}
+.brow{display:grid;grid-template-columns:80px 1fr 76px;gap:9px;align-items:center;padding:3px 0;font-size:11.5px}
+.brow .bl{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.brow .bt{height:8px;border-radius:4px;background:#f1f3f6;overflow:hidden}
+.brow .bt>i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#9dbcff,#2f6bff)}
+.brow .bn{text-align:right;font-weight:700;color:var(--ink2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.brow .bn em{font-style:normal;font-weight:500;color:var(--dim);font-size:10px;margin-left:3px}
+.kpi.static{cursor:default}
+.kpi.static:hover{border-color:var(--line);box-shadow:0 1px 2px rgba(16,24,40,.04)}
+.note{font-size:11px;color:var(--dim);line-height:1.5;padding:0 2px;flex:0 0 auto;min-height:15px}
+.note b{color:#a16207;font-weight:600}
+footer{font-size:10.5px;color:var(--dim);line-height:1.6;border-top:1px solid var(--line);padding-top:6px;
+  flex:0 0 auto;max-height:44px;overflow:hidden}
+footer b{color:var(--muted)}
+footer code{background:var(--soft);border:1px solid var(--line);padding:0 4px;border-radius:4px;color:var(--ink2)}
+
+/* ---------- 弹窗 ---------- */
+.modal{position:fixed;inset:0;background:rgba(17,24,39,.42);backdrop-filter:blur(2px);z-index:200;display:none;
+  align-items:center;justify-content:center;padding:22px}
+.modal.on{display:flex}
+.mbox{background:#fff;border-radius:16px;width:min(1200px,97vw);max-height:90vh;display:flex;flex-direction:column;
+  overflow:hidden;box-shadow:0 24px 64px rgba(16,24,40,.28)}
+.mhead{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.mhead .mt{font-size:15px;font-weight:700;color:var(--ink)}
+.mhead .mp{font-size:11.5px;color:var(--dim)}
+.mdef{padding:12px 18px;background:var(--soft);border-bottom:1px solid var(--line);font-size:12px;
+  line-height:1.75;color:var(--ink2)}
+.mdef .r{display:flex;gap:10px;margin-bottom:3px;align-items:flex-start}
+.mdef .r:last-child{margin-bottom:0}
+.mdef .k{flex:0 0 64px;color:var(--dim);font-size:11.5px;padding-top:1px}
+.mdef .v{flex:1;min-width:0}
+.mdef code{background:#fff;border:1px solid var(--line2);padding:1px 5px;border-radius:4px;
+  font-size:11.5px;color:#2559dd;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.mbody{overflow:auto;flex:1;min-height:0}
+.mfoot{padding:10px 18px;border-top:1px solid var(--line);display:flex;gap:8px;align-items:center;
+  background:var(--soft);font-size:11.5px;color:var(--muted)}
+.close{border:1px solid var(--line2);background:#fff;border-radius:8px;width:30px;height:30px;cursor:pointer;
+  font-size:16px;line-height:1;color:var(--muted);font-family:inherit}
+.close:hover{background:var(--redSoft);border-color:#fad4d2;color:#c0392b}
+
+/* 弹窗内可展开的分组行 */
+#mtbl thead th.sortable{cursor:pointer;user-select:none;white-space:nowrap}
+#mtbl thead th.sortable:hover{color:var(--blue)}
+#mtbl thead th.sortable.on{color:var(--blue)}
+#mtbl thead th .sarr{font-size:9px;margin-left:3px;color:var(--blue)}
+#mtbl thead th .sarr.ghost{color:#d3d9e3}
+#mtbl tr.grp{cursor:pointer}
+#mtbl tr.grp:hover>td{background:#f7faff}
+#mtbl tr.grp .car{display:inline-block;width:11px;color:#b6bfcd;font-size:10px;transition:transform .15s}
+#mtbl tr.grp.open .car{transform:rotate(90deg);color:var(--blue)}
+#mtbl tr.grp.open>td{background:var(--blueSoft)}
+#mtbl tr.kid>td{padding:0 0 6px;background:#fbfcfd;border-bottom:1px solid var(--line)}
+#mtbl tr.kid table.subtbl{width:100%;border-collapse:collapse;font-size:11.5px}
+#mtbl tr.kid table.subtbl th{background:#f4f6f9;color:#8994a6;font-weight:600;text-align:left;
+  padding:5px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+#mtbl tr.kid table.subtbl td{padding:4px 10px;border-bottom:1px solid #f2f4f7;color:var(--ink2)}
+#mtbl tr.kid table.subtbl th.num,#mtbl tr.kid table.subtbl td.num{text-align:right}
+#mtbl tr.kid:not(.show){display:none}
+
+.catgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:9px;
+  padding:11px 14px 13px;max-height:238px;overflow:auto}
+.ccard{border:1px solid var(--line);border-radius:11px;padding:9px 11px 10px;background:#fff;
+  cursor:pointer;transition:border-color .15s,box-shadow .15s,transform .15s}
+.ccard:hover{border-color:var(--blueLine);box-shadow:0 3px 12px rgba(47,107,255,.10);transform:translateY(-1px)}
+.ccard .cn{font-size:12.5px;font-weight:700;color:var(--ink);display:flex;justify-content:space-between;align-items:center;gap:6px}
+.ccard .cn i{font-style:normal;font-size:10px;font-weight:600;color:#2559dd;background:var(--blueSoft);
+  border:1px solid var(--blueLine);border-radius:20px;padding:1px 6px}
+.ccard .cv{font-size:20px;font-weight:800;color:var(--ink);margin-top:3px;font-variant-numeric:tabular-nums;letter-spacing:-.3px}
+.ccard .cv em{font-size:11px;font-weight:500;color:var(--dim);font-style:normal;margin-left:4px}
+.ccard .cd{font-size:10.5px;color:var(--dim);margin-top:3px;line-height:1.5;height:31px;overflow:hidden}
+.ccard .cf{margin-top:5px;font-size:10px;color:#b6bfcd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:1420px){.topfilter .hint{display:none}}
+@media (max-width:1240px){
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  h1{font-size:18px}
+}
+@media (max-width:980px){
+  html,body{overflow:auto;height:auto}
+  .wrap{height:auto;min-height:100vh}
+  .main{grid-template-columns:1fr}
+  .charts{grid-template-columns:1fr;grid-template-rows:repeat(4,220px)}
+  .cbox{border-right:0}
+}
+
+@media print{
+  html,body{height:auto;overflow:visible;background:#fff!important}
+  .wrap{height:auto;display:block}
+  .content{padding:0;display:block}
+  .no-print{display:none!important}
+  .main{display:block}
+  .card,.kpi{box-shadow:none;break-inside:avoid}
+  .scroll,.tree{max-height:none;overflow:visible}
+  .tnode>.tchildren{display:block!important}
+  table{font-size:8px}
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+<aside class="side no-print">
+  <div class="brand">
+    <div class="logo">岗</div>
+    <div><b>岗位管理</b><i>深圳总部 · 292 岗</i></div>
+  </div>
+  <nav class="nav">
+    <div class="navlab">分析视图</div>
+    <button class="navi on" data-view="ledger" onclick="switchPage('ledger')">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="18" rx="1.5"/><rect x="14" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="16" width="7" height="5" rx="1.5"/></svg>
+      <span>岗位台账明细</span><span class="cnt" id="navCntLedger">292</span>
+    </button>
+    <button class="navi" data-view="duty" onclick="switchPage('duty')">
+      <svg viewBox="0 0 24 24"><path d="M8 3h8a2 2 0 0 1 2 2v16l-6-3-6 3V5a2 2 0 0 1 2-2z"/><path d="M9 8h6M9 12h6"/></svg>
+      <span>岗位职责分析</span><span class="cnt" id="navCntDuty">190</span>
+    </button>
+  </nav>
+  <div class="sidefoot">源表：〈深圳总部〉岗位管理<br>2026-12-09 · 292 个启用岗位</div>
+</aside>
+
+<div class="wrap">
+  <header>
+    <div>
+      <h1><span id="h1t">岗位台账明细</span> <span>· 深圳总部</span></h1>
+      <div class="sub" id="h1sub">数据源：〈深圳总部〉岗位管理_2026-12-09.xlsx &nbsp;|&nbsp; 292 个启用岗位 / 333 人在职 &nbsp;|&nbsp; 卡片可点击查看口径与明细</div>
+    </div>
+    <div class="hright">
+      <span class="pill" id="pillScope">全部公司 · 292 个岗位</span>
+    </div>
+  </header>
+
+  <div class="content view on" id="viewLedger">
+  <div class="kpis" id="kpis"></div>
+
+  <div class="main">
+    <section class="card panel">
+      <div class="ptabs" id="ptabs">
+        <button class="ptab on" data-v="post" onclick="setDim('post')">岗位维度<span class="n" id="nDetail"></span></button>
+        <button class="ptab" data-v="dept" onclick="setDim('dept')">部门维度<span class="n" id="nDept"></span></button>
+        <div class="spacer"></div>
+        <button class="btn" onclick="exportCSV()" id="btnExport">导出 CSV</button>
+      </div>
+
+      <div class="pfilters no-print" id="pfilters">
+        <div class="fld"><span>岗位编号</span><input id="fId" placeholder="如 GW00194"></div>
+        <div class="fld"><span>岗位名称</span><input id="fNm" placeholder="如 外贸业务员"></div>
+        <div class="fld"><span>所属公司</span><select id="fCo"></select></div>
+        <div class="fld"><span>部门</span><select id="fDept"></select></div>
+        <div class="fld"><span>多人类型</span><select id="fType">
+          <option value="">全部</option>
+          <option value="多人不同部门">多人不同部门</option>
+          <option value="多人同一部门">多人同一部门</option>
+          <option value="部门未填">部门未填（四级全空）</option>
+          <option value="单人">单人岗位</option>
+          <option value="空岗">空岗（0 人）</option>
+        </select></div>
+        <div class="spacer"></div>
+        <span class="chip" id="fStat">—</span>
+        <button class="btn" onclick="resetFilters()">重置</button>
+      </div>
+
+      <div id="paneTable">
+        <div class="scroll" id="tblScroll">
+          <table id="tbl"><thead></thead><tbody></tbody></table>
+          <div class="empty" id="tEmpty" style="display:none">没有符合条件的数据</div>
+        </div>
+        <div class="pager" id="pager"></div>
+      </div>
+
+    </section>
+  </div>
+
+  <div class="note" id="tblNote"></div>
+
+  <footer>
+    <b>口径：</b>
+    岗位数按 <code>岗位编号 + 岗位名称</code> 去重；编制数取 <code>实际在职/岗位编制</code>（左值在编、右值计划编制）；部门数按 <b>四级部门</b> 去重（未填不计）；一岗多人 = <b>按岗位名称归并</b>后在职合计 ≥ 2 人算 1 个岗位（不按岗位编号计数）。
+    <br>源表无员工工号 / 姓名 / 所属部门字段，明细保留列头并标注，不做虚构填充。585 在本文件无对应口径，仅 293 + 292 的算术巧合。
+    <br><span style="color:#4a5f70">生成时间 2026-12-10 · 单文件看板，无外部依赖，断网可用</span>
+  </footer>
+
+  </div>
+
+  <!-- ===================== 岗位职责分析 ===================== -->
+  <div class="content view" id="viewDuty">
+
+    <div class="kpis" id="dkpis"></div>
+
+    <section class="card" style="flex:0 0 auto">
+      <div class="dhead"><b>岗位类目矩阵</b><span class="s">按岗位名称关键词归类 · 点击卡片查看候选场景与该类岗位清单</span></div>
+      <div class="catgrid" id="dcats"></div>
+    </section>
+
+    <section class="card" style="flex:1 1 auto;min-height:0;display:flex;flex-direction:column">
+      <div class="ptabs">
+        <button class="ptab on">AI 可落地场景<span class="n" id="dCount"></span></button>
+        <div class="spacer"></div>
+        <button class="btn" onclick="exportScn()">导出 CSV</button>
+      </div>
+      <div class="pfilters no-print">
+        <div class="fld"><span>岗位类目</span><select id="dFCat"></select></div>
+        <div class="fld"><span>可行性</span><select id="dFFea"></select></div>
+        <div class="fld"><span>场景类型</span><select id="dFTyp"></select></div>
+        <div class="fld"><span>搜索</span><input id="dFQ" placeholder="场景 / 数据缺口 / 前置条件"></div>
+        <div class="spacer"></div>
+        <span class="chip" id="dStat">—</span>
+        <button class="btn" onclick="resetDuty()">重置</button>
+      </div>
+      <div class="scroll">
+        <table id="dtbl"><thead></thead><tbody></tbody></table>
+        <div class="empty" id="dEmpty" style="display:none">没有符合条件的场景</div>
+      </div>
+    </section>
+
+    <div class="note" id="dNote"></div>
+  </div>
+
+</div>
+</div>
+
+<div class="modal" id="modal">
+  <div class="mbox">
+    <div class="mhead">
+      <div>
+        <div class="mt" id="mTitle">—</div>
+        <div class="mp" id="mPath"></div>
+      </div>
+      <div class="spacer"></div>
+      <button class="close" onclick="closeModal()">×</button>
+    </div>
+    <div class="mdef" id="mDef" style="display:none"></div>
+    <div class="mbody">
+      <table id="mtbl"><thead></thead><tbody></tbody></table>
+    </div>
+    <div class="mfoot"><span id="mSum">—</span></div>
+  </div>
+</div>
+
+<script>
+const POS = [{"id":"GW00208","nm":"创意指导","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"木星创意组","fam":"岗位族","seq":"专业序列","sup":"创意设计中心总监","std":"创意指导","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"admin","ctm":"2020-10-21 10:12:46","eff":"2026-12-02","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"创意中心","d4":"创意设计中心","d5":"木星创意组","d6":"","d7":"","d8":"","lv":"经理级","lvs":"经理级,","dep":"创意设计中心","act":1,"bud":1},{"id":"GW0160","nm":"包装设计师","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"木星创意组","fam":"岗位族","seq":"专业序列","sup":"创意指导","std":"包装设计师","ab":"2/3","rel":"","pt":"0","st":"已启用","ct":"admin","ctm":"1999-01-01 00:24:14","eff":"2026-12-02","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"创意中心","d4":"创意设计中心","d5":"木星创意组","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"创意设计中心","act":2,"bud":3},{"id":"GW01472","nm":"薪酬绩效专员","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"薪酬绩效组","fam":"岗位族","seq":"职能序列","sup":"","std":"专员","ab":"1/2","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2026-01-19 08:42:35","eff":"2026-12-02","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"人力资源与行政中心","d4":"人力资源部","d5":"薪酬绩效组","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"人力资源部","act":1,"bud":2},{"id":"GW0013","nm":"营销部经理","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"营销一部","fam":"岗位族","seq":"管理序列","sup":"","std":"经理","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"admin","ctm":"1999-01-01 00:24:14","eff":"2026-12-01","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国内包装事业群","d4":"酒类事业部","d5":"营销一部","d6":"","d7":"","d8":"","lv":"经理级","lvs":"经理级,","dep":"酒类事业部","act":1,"bud":1},{"id":"GW01634","nm":"结构工程师","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"工程部","fam":"岗位族","seq":"职能序列","sup":"","std":"结构工程师","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"宋美珍","ctm":"2026-11-25 09:47:51","eff":"2026-11-25","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国内包装事业群","d4":"国内供应链中心","d5":"工程部","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"国内供应链中心","act":1,"bud":1},{"id":"GW00248","nm":"大客户营销顾问","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"大客户部","fam":"岗位族","seq":"国内营销序列","sup":"营销经理","std":"营销顾问","ab":"8/7","rel":"","pt":"0","st":"已启用","ct":"admin","ctm":"2021-03-24 17:58:45","eff":"2026-11-17","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国内包装事业群","d4":"酒类事业部","d5":"大客户部","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"酒类事业部","act":8,"bud":7},{"id":"GW01633","nm":"项目经理","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"大客户部","fam":"岗位族","seq":"管理序列","sup":"","std":"经理","ab":"0/3","rel":"","pt":"0","st":"已启用","ct":"宋美珍","ctm":"2026-11-17 11:12:24","eff":"2026-11-17","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国内包装事业群","d4":"酒类事业部","d5":"大客户部","d6":"","d7":"","d8":"","lv":"经理级","lvs":"经理级,","dep":"酒类事业部","act":0,"bud":3},{"id":"GW01361","nm":"法务主管","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"董事会办公室","fam":"岗位族","seq":"职能序列","sup":"","std":"主管","ab":"2/2","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2025-04-01 14:59:34","eff":"2026-11-16","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"董事会办公室","d4":"","d5":"","d6":"","d7":"","d8":"","lv":"主管级","lvs":"主管级,","dep":"（未填四级部门）","act":2,"bud":2},{"id":"GW01432","nm":"卡牌工艺设计师","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"卡牌事业部","fam":"岗位族","seq":"创意设计序列","sup":"","std":"设计师","ab":"2/3","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2025-08-01 14:23:49","eff":"2026-11-10","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"新兴事业","d4":"卡牌事业部","d5":"","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"卡牌事业部","act":2,"bud":3},{"id":"GW01548","nm":"助理卡牌设计师","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"卡牌事业部","fam":"【停用】总部岗位族","seq":"技术研发序列","sup":"","std":"校招储备生","ab":"1/0","rel":"","pt":"0","st":"已启用","ct":"宋美珍","ctm":"2026-07-06 09:58:05","eff":"2026-11-10","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"新兴事业","d4":"卡牌事业部","d5":"","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"卡牌事业部","act":1,"bud":0},{"id":"GW01435","nm":"产品部经理","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"卡牌事业部","fam":"岗位族","seq":"管理序列","sup":"","std":"经理","ab":"0/1","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2025-08-01 14:28:26","eff":"2026-11-10","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"新兴事业","d4":"卡牌事业部","d5":"","d6":"","d7":"","d8":"","lv":"经理级","lvs":"经理级,","dep":"卡牌事业部","act":0,"bud":1},{"id":"GW01094","nm":"资源开发专员","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"资源管理部","fam":"岗位族","seq":"职能序列","sup":"","std":"资源开发专员","ab":"0/0","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2024-05-09 18:42:51","eff":"2026-11-10","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"资源管理中心","d4":"资源管理部","d5":"","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"资源管理部","act":0,"bud":0},{"id":"GW00618","nm":"采购管理经理","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"采购管理部","fam":"岗位族","seq":"专业序列","sup":"资源管理中心总监","std":"经理","ab":"0/0","rel":"","pt":"0","st":"已启用","ct":"王伟锋","ctm":"2022-04-02 16:50:34","eff":"2026-11-10","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"资源管理中心","d4":"采购管理部","d5":"","d6":"","d7":"","d8":"","lv":"经理级","lvs":"经理级,","dep":"采购管理部","act":0,"bud":0},{"id":"GW01544","nm":"资源管理助理（校招储备）","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"资源管理部","fam":"【停用】总部岗位族","seq":"职能序列","sup":"","std":"校招储备生","ab":"0/0","rel":"","pt":"0","st":"已启用","ct":"宋美珍","ctm":"2026-07-01 14:15:34","eff":"2026-11-10","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"资源管理中心","d4":"资源管理部","d5":"","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"资源管理部","act":0,"bud":0},{"id":"GW01542","nm":"助理研发工程师","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"技术中心","fam":"【停用】总部岗位族","seq":"技术研发序列","sup":"","std":"校招储备生","ab":"2/0","rel":"","pt":"0","st":"已启用","ct":"宋美珍","ctm":"2026-06-30 12:47:06","eff":"2026-11-10","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"技术中心","d4":"","d5":"","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"（未填四级部门）","act":2,"bud":0},{"id":"GW01543","nm":"技术经理","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"技术支持部","fam":"岗位族","seq":"专业序列","sup":"","std":"技术经理","ab":"0/0","rel":"","pt":"0","st":"已启用","ct":"宋美珍","ctm":"2026-07-01 14:06:19","eff":"2026-11-10","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"技术中心","d4":"技术支持部","d5":"","d6":"","d7":"","d8":"","lv":"经理级","lvs":"经理级,","dep":"技术支持部","act":0,"bud":0},{"id":"GW00780","nm":"企业文化专员","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"企业文化组","fam":"岗位族","seq":"职能序列","sup":"","std":"企业文化专员","ab":"1/0","rel":"","pt":"0","st":"已启用","ct":"柳慧","ctm":"2023-06-14 08:50:18","eff":"2026-11-10","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"人力资源与行政中心","d4":"行政部","d5":"企业文化组","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"行政部","act":1,"bud":0},{"id":"GW00469","nm":"司机","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"行政部","fam":"岗位族","seq":"职能序列","sup":"行政部经理","std":"司机","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"王伟锋","ctm":"2022-02-16 07:55:02","eff":"2026-11-10","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"人力资源与行政中心","d4":"行政部","d5":"","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"行政部","act":1,"bud":1},{"id":"GW01502","nm":"薪酬绩效实习生","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"薪酬绩效组","fam":"【停用】总部岗位族","seq":"职能序列","sup":"","std":"实习生","ab":"0/0","rel":"","pt":"0","st":"已启用","ct":"宋美珍","ctm":"2026-05-14 10:23:52","eff":"2026-11-10","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"人力资源与行政中心","d4":"人力资源部","d5":"薪酬绩效组","d6":"","d7":"","d8":"","lv":"实习生","lvs":"实习生,","dep":"人力资源部","act":0,"bud":0},{"id":"GW01607","nm":"招聘培训实习生","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"人力资源组","fam":"【停用】总部岗位族","seq":"职能序列","sup":"","std":"实习生","ab":"0/0","rel":"","pt":"0","st":"已启用","ct":"宋美珍","ctm":"2026-07-16 17:23:16","eff":"2026-11-10","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"人力资源与行政中心","d4":"人力资源部","d5":"人力资源组","d6":"","d7":"","d8":"","lv":"实习生","lvs":"实习生,","dep":"人力资源部","act":0,"bud":0},{"id":"GW01580","nm":"财务实习生","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"财经管理中心","fam":"【停用】总部岗位族","seq":"职能序列","sup":"","std":"实习生","ab":"0/0","rel":"","pt":"0","st":"已启用","ct":"宋美珍","ctm":"2026-07-13 08:41:47","eff":"2026-11-10","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"财经管理中心","d4":"","d5":"","d6":"","d7":"","d8":"","lv":"实习生","lvs":"实习生,","dep":"（未填四级部门）","act":0,"bud":0},{"id":"GW0008","nm":"往来会计（应收）","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"财务部","fam":"岗位族","seq":"职能序列","sup":"","std":"会计","ab":"2/1","rel":"","pt":"0","st":"已启用","ct":"admin","ctm":"1999-01-01 00:24:14","eff":"2026-11-10","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"财经管理中心","d4":"财务部","d5":"","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"财务部","act":2,"bud":1},{"id":"GW01499","nm":"流程管理经理","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"流程组","fam":"岗位族","seq":"专业序列","sup":"","std":"经理","ab":"0/0","rel":"","pt":"0","st":"已启用","ct":"宋美珍","ctm":"2026-05-13 20:47:41","eff":"2026-11-10","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"经营管理中心","d4":"流程组","d5":"","d6":"","d7":"","d8":"","lv":"经理级","lvs":"经理级,","dep":"流程组","act":0,"bud":0},{"id":"GW01608","nm":"IT实习生","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"信息部","fam":"岗位族","seq":"职能序列","sup":"","std":"实习生","ab":"0/0","rel":"","pt":"0","st":"已启用","ct":"宋美珍","ctm":"2026-07-20 09:27:53","eff":"2026-11-10","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"经营管理中心","d4":"信息部","d5":"","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"信息部","act":0,"bud":0},{"id":"GW01518","nm":"经管专员（储）","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"运营管理部","fam":"【停用】总部岗位族","seq":"职能序列","sup":"","std":"经管","ab":"1/0","rel":"","pt":"0","st":"已启用","ct":"宋美珍","ctm":"2026-06-05 12:03:18","eff":"2026-11-10","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"经营管理中心","d4":"运营管理部","d5":"","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"运营管理部","act":1,"bud":0},{"id":"GW0097","nm":"证券事务专员","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"董事会办公室","fam":"岗位族","seq":"职能序列","sup":"董事会秘书","std":"公共事务专员","ab":"1/0","rel":"","pt":"0","st":"已启用","ct":"admin","ctm":"1999-01-01 00:24:14","eff":"2026-11-10","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"董事会办公室","d4":"","d5":"","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"（未填四级部门）","act":1,"bud":0},{"id":"GW00830","nm":"创意官","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"万象工作室","fam":"岗位族","seq":"创意工作室序列","sup":"","std":"创意官","ab":"0/0","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2023-08-14 14:33:00","eff":"2026-11-10","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"创意中心","d4":"万象工作室","d5":"","d6":"","d7":"","d8":"","lv":"经理级技术专家","lvs":"经理级技术专家,","dep":"万象工作室","act":0,"bud":0},{"id":"GW00234","nm":"包装设计师","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"万象工作室","fam":"岗位族","seq":"创意工作室序列","sup":"首席创意官","std":"设计师","ab":"4/4","rel":"","pt":"0","st":"已启用","ct":"admin","ctm":"2021-02-22 15:18:18","eff":"2026-11-10","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"创意中心","d4":"万象工作室","d5":"","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"万象工作室","act":4,"bud":4},{"id":"GW01419","nm":"助理包装设计师","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"万象工作室","fam":"岗位族","seq":"职能序列","sup":"","std":"校招储备生","ab":"1/0","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2025-07-01 11:10:28","eff":"2026-11-10","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"创意中心","d4":"万象工作室","d5":"","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"万象工作室","act":1,"bud":0},{"id":"GW0167","nm":"包装设计师","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"BA工作室","fam":"岗位族","seq":"专业序列","sup":"首席创意官","std":"设计师","ab":"5/5","rel":"","pt":"0","st":"已启用","ct":"admin","ctm":"1999-01-01 00:24:14","eff":"2026-11-10","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"创意中心","d4":"BA工作室","d5":"","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"BA工作室","act":5,"bud":5},{"id":"GW00615","nm":"3D动画师","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"BA工作室","fam":"岗位族","seq":"创意工作室序列","sup":"首席创意官","std":"3D动画师","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"陈佳喜","ctm":"2022-04-01 14:38:31","eff":"2026-11-10","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"创意中心","d4":"BA工作室","d5":"","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"BA工作室","act":1,"bud":1},{"id":"GW01516","nm":"包装设计师","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"奢侈品创意组","fam":"岗位族","seq":"专业序列","sup":"","std":"包装设计师","ab":"2/2","rel":"","pt":"0","st":"已启用","ct":"宋美珍","ctm":"2026-05-25 13:57:14","eff":"2026-11-10","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"创意中心","d4":"创意设计中心","d5":"奢侈品创意组","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"创意设计中心","act":2,"bud":2},{"id":"GW01411","nm":"助理包装设计师","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"创意设计中心","fam":"岗位族","seq":"职能序列","sup":"","std":"校招储备生","ab":"4/0","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2025-06-30 16:41:04","eff":"2026-11-10","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"创意中心","d4":"创意设计中心","d5":"","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"创意设计中心","act":4,"bud":0},{"id":"GW01325","nm":"包装设计师","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"金星创意组","fam":"岗位族","seq":"专业序列","sup":"","std":"包装设计师","ab":"3/5","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2025-04-01 14:23:22","eff":"2026-11-10","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"创意中心","d4":"创意设计中心","d5":"金星创意组","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"创意设计中心","act":3,"bud":5},{"id":"GW01219","nm":"助理品牌策略师","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"品牌策略中心","fam":"岗位族","seq":"职能序列","sup":"","std":"校招储备生","ab":"1/0","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2025-01-21 17:10:32","eff":"2026-11-10","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"创意中心","d4":"品牌策略中心","d5":"","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"品牌策略中心","act":1,"bud":0},{"id":"GW00230","nm":"品牌策略师","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"天同星品牌组","fam":"岗位族","seq":"品牌序列","sup":"品牌策略指导","std":"品牌策略师","ab":"1/3","rel":"","pt":"0","st":"已启用","ct":"admin","ctm":"2021-01-26 15:07:11","eff":"2026-11-10","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"创意中心","d4":"品牌策略中心","d5":"天同星品牌组","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"品牌策略中心","act":1,"bud":3},{"id":"GW0168","nm":"管理专员","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"国内供应链中心","fam":"岗位族","seq":"职能序列","sup":"国内供应链中心总监","std":"管理专员","ab":"0/0","rel":"","pt":"0","st":"已启用","ct":"admin","ctm":"1999-01-01 00:24:14","eff":"2026-11-10","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国内包装事业群","d4":"国内供应链中心","d5":"","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"国内供应链中心","act":0,"bud":0},{"id":"GW01491","nm":"卡牌制造项目经理","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"国内供应链中心","fam":"岗位族","seq":"专业序列","sup":"","std":"经理","ab":"1/0","rel":"","pt":"0","st":"已启用","ct":"宋美珍","ctm":"2026-05-09 15:27:01","eff":"2026-11-10","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国内包装事业群","d4":"国内供应链中心","d5":"","d6":"","d7":"","d8":"","lv":"经理级","lvs":"经理级,","dep":"国内供应链中心","act":1,"bud":0},{"id":"GW00250","nm":"SQE","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"国内质量管理部","fam":"岗位族","seq":"职能序列","sup":"国内质量管理部经理","std":"验货员","ab":"4/3","rel":"","pt":"0","st":"已启用","ct":"admin","ctm":"2021-03-24 18:04:23","eff":"2026-11-10","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国内包装事业群","d4":"国内供应链中心","d5":"国内质量管理部","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"国内供应链中心","act":4,"bud":3},{"id":"GW01370","nm":"助理规划工程师","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"工程部","fam":"【停用】总部岗位族","seq":"职能序列","sup":"","std":"校招储备生","ab":"0/0","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2025-04-01 18:42:19","eff":"2026-11-10","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国内包装事业群","d4":"国内供应链中心","d5":"工程部","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"国内供应链中心","act":0,"bud":0},{"id":"GW01342","nm":"报价员","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"支持服务组","fam":"岗位族","seq":"技术研发序列","sup":"","std":"报价员","ab":"2/1","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2025-04-01 14:41:31","eff":"2026-11-10","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国内包装事业群","d4":"国内供应链中心","d5":"工程部","d6":"支持服务组","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"国内供应链中心","act":2,"bud":1},{"id":"GW01508","nm":"规划工程师","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"规划三组","fam":"岗位族","seq":"技术研发序列","sup":"","std":"规划工程师","ab":"2/2","rel":"","pt":"0","st":"已启用","ct":"宋美珍","ctm":"2026-05-14 15:05:56","eff":"2026-11-10","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国内包装事业群","d4":"国内供应链中心","d5":"工程部","d6":"规划三组","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"国内供应链中心","act":2,"bud":2},{"id":"GW01335","nm":"规划工程师","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"规划一组","fam":"岗位族","seq":"技术研发序列","sup":"","std":"规划工程师","ab":"3/2","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2025-04-01 14:36:53","eff":"2026-11-10","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国内包装事业群","d4":"国内供应链中心","d5":"工程部","d6":"规划一组","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"国内供应链中心","act":3,"bud":2},{"id":"GW01132","nm":"跟单专员","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"计划与采购部","fam":"岗位族","seq":"职能序列","sup":"","std":"跟单专员","ab":"0/0","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2024-07-01 11:54:50","eff":"2026-11-10","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国内包装事业群","d4":"国内供应链中心","d5":"计划与采购部","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"国内供应链中心","act":0,"bud":0},{"id":"GW01352","nm":"物流专员","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"计划与采购部","fam":"岗位族","seq":"职能序列","sup":"","std":"物流专员","ab":"1/0","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2025-04-01 14:50:38","eff":"2026-11-10","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国内包装事业群","d4":"国内供应链中心","d5":"计划与采购部","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"国内供应链中心","act":1,"bud":0},{"id":"GW01216","nm":"营销顾问","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"日化包装营销部","fam":"岗位族","seq":"国内营销序列","sup":"","std":"营销顾问","ab":"3/4","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2025-01-14 17:45:42","eff":"2026-11-10","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国内包装事业群","d4":"日化包装营销部","d5":"","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"日化包装营销部","act":3,"bud":4},{"id":"GW0173","nm":"营销顾问","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"茶叶营销部","fam":"岗位族","seq":"国内营销序列","sup":"","std":"营销顾问","ab":"4/4","rel":"","pt":"0","st":"已启用","ct":"admin","ctm":"1999-01-01 00:24:14","eff":"2026-11-10","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国内包装事业群","d4":"茶叶包装事业部","d5":"茶叶营销部","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"茶叶包装事业部","act":4,"bud":4},{"id":"GW01457","nm":"营销顾问","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"食品营销二部","fam":"岗位族","seq":"国内营销序列","sup":"","std":"营销顾问","ab":"2/0","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2025-11-24 18:32:43","eff":"2026-11-10","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国内包装事业群","d4":"食品包装事业部","d5":"食品营销二部","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"食品包装事业部","act":2,"bud":0},{"id":"GW01414","nm":"助理营销顾问","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"酒类事业部","fam":"岗位族","seq":"国内营销序列","sup":"","std":"营销顾问（储）","ab":"0/0","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2025-06-30 16:53:56","eff":"2026-11-10","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国内包装事业群","d4":"酒类事业部","d5":"","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"酒类事业部","act":0,"bud":0},{"id":"GW0161","nm":"营销顾问","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"营销二部","fam":"岗位族","seq":"国内营销序列","sup":"","std":"营销顾问","ab":"4/4","rel":"","pt":"0","st":"已启用","ct":"admin","ctm":"1999-01-01 00:24:14","eff":"2026-11-10","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国内包装事业群","d4":"酒类事业部","d5":"营销二部","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"酒类事业部","act":4,"bud":4},{"id":"GW01623","nm":"助理营销顾问","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"营销二部","fam":"岗位族","seq":"专业序列","sup":"","std":"营销助理","ab":"1/0","rel":"","pt":"0","st":"已启用","ct":"宋美珍","ctm":"2026-09-23 09:38:25","eff":"2026-11-10","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国内包装事业群","d4":"酒类事业部","d5":"营销二部","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"酒类事业部","act":1,"bud":0},{"id":"GW01622","nm":"助理营销顾问","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"营销一部","fam":"岗位族","seq":"专业序列","sup":"","std":"营销助理","ab":"2/0","rel":"","pt":"0","st":"已启用","ct":"宋美珍","ctm":"2026-09-23 09:37:28","eff":"2026-11-10","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国内包装事业群","d4":"酒类事业部","d5":"营销一部","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"酒类事业部","act":2,"bud":0},{"id":"GW0169","nm":"营销顾问","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"国际美奢营销部","fam":"岗位族","seq":"国内营销序列","sup":"营销部经理","std":"营销顾问","ab":"3/3","rel":"","pt":"0","st":"已启用","ct":"admin","ctm":"1999-01-01 00:24:14","eff":"2026-11-10","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国际事业部","d4":"国际美奢营销部","d5":"","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"国际美奢营销部","act":3,"bud":3},{"id":"GW01547","nm":"助理规划工程师","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"国际供应链中心","fam":"【停用】总部岗位族","seq":"职能序列","sup":"","std":"校招储备生","ab":"1/0","rel":"","pt":"0","st":"已启用","ct":"宋美珍","ctm":"2026-07-06 09:48:27","eff":"2026-11-10","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国际事业部","d4":"国际供应链中心","d5":"","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"国际供应链中心","act":1,"bud":0},{"id":"GW0166","nm":"外贸业务员","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"国际营销二部","fam":"岗位族","seq":"国际营销序列","sup":"营销部经理","std":"外贸业务员","ab":"5/5","rel":"","pt":"0","st":"已启用","ct":"admin","ctm":"1999-01-01 00:24:14","eff":"2026-11-10","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国际事业部","d4":"国际营销中心","d5":"国际营销二部","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"国际营销中心","act":5,"bud":5},{"id":"GW01630","nm":"营销部经理","co":"深圳市柏星龙腾跃创意包装有限公司","coS":"龙腾创意包装","org":"腾跃营销部","fam":"岗位族","seq":"管理序列","sup":"","std":"营销部经理","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"宋美珍","ctm":"2026-11-09 15:03:55","eff":"2026-11-09","d1":"柏星龙集团","d2":"深圳市柏星龙产业投资控股有限公司","d3":"深圳市柏星龙腾跃创意包装有限公司","d4":"腾跃营销部","d5":"","d6":"","d7":"","d8":"","lv":"经理级","lvs":"经理级,","dep":"腾跃营销部","act":1,"bud":1},{"id":"GW01629","nm":"总经理助理","co":"深圳市柏星龙腾跃创意包装有限公司","coS":"龙腾创意包装","org":"腾跃营销部","fam":"岗位族","seq":"职能序列","sup":"","std":"助理","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"宋美珍","ctm":"2026-11-06 09:46:43","eff":"2026-11-06","d1":"柏星龙集团","d2":"深圳市柏星龙产业投资控股有限公司","d3":"深圳市柏星龙腾跃创意包装有限公司","d4":"腾跃营销部","d5":"","d6":"","d7":"","d8":"","lv":"经理级","lvs":"经理级,","dep":"腾跃营销部","act":1,"bud":1},{"id":"GW01628","nm":"总经理","co":"深圳市柏星龙腾跃创意包装有限公司","coS":"龙腾创意包装","org":"腾跃总经办","fam":"岗位族","seq":"管理序列","sup":"","std":"总经理","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"宋美珍","ctm":"2026-11-06 09:45:18","eff":"2026-11-06","d1":"柏星龙集团","d2":"深圳市柏星龙产业投资控股有限公司","d3":"深圳市柏星龙腾跃创意包装有限公司","d4":"腾跃总经办","d5":"","d6":"","d7":"","d8":"","lv":"总监级","lvs":"总监级,","dep":"腾跃总经办","act":1,"bud":1},{"id":"GW01463","nm":"助理包装设计师","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"BA工作室","fam":"岗位族","seq":"创意设计序列","sup":"","std":"助理包装设计师","ab":"1/0","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2025-12-22 11:31:13","eff":"2026-11-03","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"创意中心","d4":"BA工作室","d5":"","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"BA工作室","act":1,"bud":0},{"id":"GW01120","nm":"助理营销顾问","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"大客户部","fam":"岗位族","seq":"专业序列","sup":"","std":"营销助理","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2024-05-30 17:15:15","eff":"2026-09-23","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国内包装事业群","d4":"酒类事业部","d5":"大客户部","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"酒类事业部","act":1,"bud":1},{"id":"GW01332","nm":"创意指导","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"天王星创意组","fam":"岗位族","seq":"专业序列","sup":"","std":"创意指导","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2025-04-01 14:28:55","eff":"2026-09-17","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"创意中心","d4":"创意设计中心","d5":"天王星创意组","d6":"","d7":"","d8":"","lv":"经理级","lvs":"经理级,","dep":"创意设计中心","act":1,"bud":1},{"id":"GW01620","nm":"礼品项目经理","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"大客户部","fam":"岗位族","seq":"管理序列","sup":"","std":"经理","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"宋美珍","ctm":"2026-09-11 15:04:19","eff":"2026-09-11","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国内包装事业群","d4":"酒类事业部","d5":"大客户部","d6":"","d7":"","d8":"","lv":"经理级","lvs":"经理级,","dep":"酒类事业部","act":1,"bud":1},{"id":"GW0038","nm":"市场部经理兼总裁秘书","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"市场部","fam":"岗位族","seq":"专业序列","sup":"总裁","std":"经理","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"admin","ctm":"1999-01-01 00:24:14","eff":"2026-09-03","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"市场部","d4":"","d5":"","d6":"","d7":"","d8":"","lv":"经理级","lvs":"经理级,","dep":"（未填四级部门）","act":1,"bud":1},{"id":"GW01458","nm":"卡牌工艺设计师","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"北斗星创意组","fam":"岗位族","seq":"专业序列","sup":"","std":"设计师","ab":"0/0","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2025-12-01 10:32:17","eff":"2026-09-02","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"创意中心","d4":"创意设计中心","d5":"北斗星创意组","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"创意设计中心","act":0,"bud":0},{"id":"GW01327","nm":"包装设计师","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"火星创意组","fam":"岗位族","seq":"专业序列","sup":"","std":"包装设计师","ab":"3/4","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2025-04-01 14:24:20","eff":"2026-09-02","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"创意中心","d4":"创意设计中心","d5":"火星创意组","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"创意设计中心","act":3,"bud":4},{"id":"GW01328","nm":"空间设计师","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"北斗星创意组","fam":"岗位族","seq":"专业序列","sup":"","std":"设计师","ab":"0/0","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2025-04-01 14:25:09","eff":"2026-08-19","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"创意中心","d4":"创意设计中心","d5":"北斗星创意组","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"创意设计中心","act":0,"bud":0},{"id":"GW01331","nm":"渲染师","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"海王星创意组","fam":"岗位族","seq":"专业序列","sup":"","std":"包装渲染师","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2025-04-01 14:28:23","eff":"2026-08-19","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"创意中心","d4":"创意设计中心","d5":"海王星创意组","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"创意设计中心","act":1,"bud":1},{"id":"GW0095","nm":"平面设计师","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"北斗星创意组","fam":"岗位族","seq":"专业序列","sup":"创意指导","std":"设计师","ab":"4/4","rel":"","pt":"0","st":"已启用","ct":"admin","ctm":"1999-01-01 00:24:14","eff":"2026-08-18","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"创意中心","d4":"创意设计中心","d5":"北斗星创意组","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"创意设计中心","act":4,"bud":4},{"id":"GW01333","nm":"包装设计师","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"天王星创意组","fam":"岗位族","seq":"专业序列","sup":"","std":"设计师","ab":"5/5","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2025-04-01 14:29:27","eff":"2026-08-18","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"创意中心","d4":"创意设计中心","d5":"天王星创意组","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"创意设计中心","act":5,"bud":5},{"id":"GW01330","nm":"包装设计师","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"海王星创意组","fam":"岗位族","seq":"专业序列","sup":"","std":"包装设计师","ab":"5/4","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2025-04-01 14:27:50","eff":"2026-08-18","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"创意中心","d4":"创意设计中心","d5":"海王星创意组","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"创意设计中心","act":5,"bud":4},{"id":"GW00185","nm":"包装设计师","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"土星创意组","fam":"岗位族","seq":"专业序列","sup":"创意指导","std":"包装设计师","ab":"4/5","rel":"","pt":"0","st":"已启用","ct":"admin","ctm":"1999-01-01 00:24:14","eff":"2026-08-18","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"创意中心","d4":"创意设计中心","d5":"土星创意组","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"创意设计中心","act":4,"bud":5},{"id":"GW0179","nm":"包装设计师","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"北极星创意组","fam":"岗位族","seq":"专业序列","sup":"创意指导","std":"包装设计师","ab":"5/5","rel":"","pt":"0","st":"已启用","ct":"admin","ctm":"1999-01-01 00:24:14","eff":"2026-08-18","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"创意中心","d4":"创意设计中心","d5":"北极星创意组","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"创意设计中心","act":5,"bud":5},{"id":"GW01329","nm":"创意指导","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"海王星创意组","fam":"岗位族","seq":"专业序列","sup":"","std":"创意指导","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2025-04-01 14:27:28","eff":"2026-08-18","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"创意中心","d4":"创意设计中心","d5":"海王星创意组","d6":"","d7":"","d8":"","lv":"经理级","lvs":"经理级,","dep":"创意设计中心","act":1,"bud":1},{"id":"GW01326","nm":"创意指导","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"火星创意组","fam":"岗位族","seq":"专业序列","sup":"","std":"创意指导","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2025-04-01 14:23:57","eff":"2026-08-18","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"创意中心","d4":"创意设计中心","d5":"火星创意组","d6":"","d7":"","d8":"","lv":"经理级","lvs":"经理级,","dep":"创意设计中心","act":1,"bud":1},{"id":"GW01324","nm":"创意指导","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"金星创意组","fam":"岗位族","seq":"专业序列","sup":"","std":"创意指导","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2025-04-01 14:22:55","eff":"2026-08-18","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"创意中心","d4":"创意设计中心","d5":"金星创意组","d6":"","d7":"","d8":"","lv":"经理级","lvs":"经理级,","dep":"创意设计中心","act":1,"bud":1},{"id":"GW00723","nm":"创意指导","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"食品创意组","fam":"岗位族","seq":"专业序列","sup":"","std":"创意指导","ab":"0/0","rel":"","pt":"0","st":"已启用","ct":"赵曼霖","ctm":"2023-02-24 15:14:43","eff":"2026-08-18","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"创意中心","d4":"创意设计中心","d5":"食品创意组","d6":"","d7":"","d8":"","lv":"经理级","lvs":"经理级,","dep":"创意设计中心","act":0,"bud":0},{"id":"GW00720","nm":"创意指导","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"茶叶创意组","fam":"岗位族","seq":"专业序列","sup":"","std":"创意指导","ab":"0/0","rel":"","pt":"0","st":"已启用","ct":"赵曼霖","ctm":"2023-02-24 15:09:43","eff":"2026-08-18","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"创意中心","d4":"创意设计中心","d5":"茶叶创意组","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"创意设计中心","act":0,"bud":0},{"id":"GW0029","nm":"创意指导","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"土星创意组","fam":"岗位族","seq":"专业序列","sup":"创意设计中心总监","std":"创意指导","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"admin","ctm":"1999-01-01 00:24:14","eff":"2026-08-18","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"创意中心","d4":"创意设计中心","d5":"土星创意组","d6":"","d7":"","d8":"","lv":"经理级","lvs":"经理级,","dep":"创意设计中心","act":1,"bud":1},{"id":"GW00194","nm":"外贸业务员","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"美国营销部","fam":"岗位族","seq":"国际营销序列","sup":"美国子公司业务总监","std":"外贸业务员","ab":"3/4","rel":"","pt":"0","st":"已启用","ct":"admin","ctm":"2020-09-21 11:41:24","eff":"2026-08-17","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国际事业部","d4":"美国营销部","d5":"","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"美国营销部","act":3,"bud":4},{"id":"GW0178","nm":"外贸业务员","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"国际营销三部","fam":"岗位族","seq":"国际营销序列","sup":"营销部经理","std":"外贸业务员","ab":"5/5","rel":"","pt":"0","st":"已启用","ct":"admin","ctm":"1999-01-01 00:24:14","eff":"2026-08-17","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国际事业部","d4":"国际营销中心","d5":"国际营销三部","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"国际营销中心","act":5,"bud":5},{"id":"GW0159","nm":"创意指导","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"北斗星创意组","fam":"岗位族","seq":"专业序列","sup":"创意设计中心总监","std":"创意指导","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"admin","ctm":"1999-01-01 00:24:14","eff":"2026-08-10","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"创意中心","d4":"创意设计中心","d5":"北斗星创意组","d6":"","d7":"","d8":"","lv":"经理级","lvs":"经理级,","dep":"创意设计中心","act":1,"bud":1},{"id":"GW0059","nm":"创意指导","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"北极星创意组","fam":"岗位族","seq":"专业序列","sup":"创意设计中心总监","std":"创意指导","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"admin","ctm":"1999-01-01 00:24:14","eff":"2026-08-10","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"创意中心","d4":"创意设计中心","d5":"北极星创意组","d6":"","d7":"","d8":"","lv":"经理级","lvs":"经理级,","dep":"创意设计中心","act":1,"bud":1},{"id":"GW01501","nm":"品牌策略师","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"柏叔工作室","fam":"岗位族","seq":"专业序列","sup":"","std":"品牌策略师","ab":"2/2","rel":"","pt":"0","st":"已启用","ct":"宋美珍","ctm":"2026-05-14 10:09:36","eff":"2026-08-10","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"创意中心","d4":"柏叔工作室","d5":"","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"柏叔工作室","act":2,"bud":2},{"id":"GW00238","nm":"品牌策略指导","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"天同星品牌组","fam":"岗位族","seq":"专业序列","sup":"品牌策略中心总监","std":"品牌策略师","ab":"0/0","rel":"","pt":"0","st":"已启用","ct":"admin","ctm":"2021-03-02 10:59:43","eff":"2026-08-10","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"创意中心","d4":"品牌策略中心","d5":"天同星品牌组","d6":"","d7":"","d8":"","lv":"经理级","lvs":"经理级,","dep":"品牌策略中心","act":0,"bud":0},{"id":"GW0180","nm":"品牌策略指导","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"天枢星品牌组","fam":"岗位族","seq":"专业序列","sup":"品牌策略中心总监","std":"品牌策略师","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"admin","ctm":"1999-01-01 00:24:14","eff":"2026-08-10","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"创意中心","d4":"品牌策略中心","d5":"天枢星品牌组","d6":"","d7":"","d8":"","lv":"经理级","lvs":"经理级,","dep":"品牌策略中心","act":1,"bud":1},{"id":"GW0152","nm":"品牌策略师","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"天枢星品牌组","fam":"岗位族","seq":"专业序列","sup":"品牌策略指导","std":"品牌策略师","ab":"5/4","rel":"","pt":"0","st":"已启用","ct":"admin","ctm":"1999-01-01 00:24:14","eff":"2026-08-10","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"创意中心","d4":"品牌策略中心","d5":"天枢星品牌组","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"品牌策略中心","act":5,"bud":4},{"id":"GW0058","nm":"品牌策略指导","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"天心星品牌组","fam":"岗位族","seq":"管理序列","sup":"品牌策略中心总监","std":"品牌策略师","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"admin","ctm":"1999-01-01 00:24:14","eff":"2026-08-10","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"创意中心","d4":"品牌策略中心","d5":"天心星品牌组","d6":"","d7":"","d8":"","lv":"经理级","lvs":"经理级,","dep":"品牌策略中心","act":1,"bud":1},{"id":"GW00583","nm":"采购专员","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"计划与采购部","fam":"岗位族","seq":"专业序列","sup":"","std":"采购专员","ab":"3/2","rel":"","pt":"0","st":"已启用","ct":"王伟锋","ctm":"2022-03-22 17:18:25","eff":"2026-08-10","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国内包装事业群","d4":"国内供应链中心","d5":"计划与采购部","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"国内供应链中心","act":3,"bud":2},{"id":"GW00786","nm":"人力资源经理","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"薪酬绩效组","fam":"岗位族","seq":"专业序列","sup":"","std":"经理","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"柳慧","ctm":"2023-06-29 01:32:39","eff":"2026-08-10","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"人力资源与行政中心","d4":"人力资源部","d5":"薪酬绩效组","d6":"","d7":"","d8":"","lv":"经理级","lvs":"经理级,","dep":"人力资源部","act":1,"bud":1},{"id":"GW01338","nm":"规划三组项目经理","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"规划三组","fam":"岗位族","seq":"专业序列","sup":"","std":"经理","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2025-04-01 14:38:40","eff":"2026-08-10","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国内包装事业群","d4":"国内供应链中心","d5":"工程部","d6":"规划三组","d7":"","d8":"","lv":"经理级","lvs":"经理级,","dep":"国内供应链中心","act":1,"bud":1},{"id":"GW01336","nm":"规划二组项目经理","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"规划二组","fam":"岗位族","seq":"专业序列","sup":"","std":"经理","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2025-04-01 14:37:41","eff":"2026-08-10","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国内包装事业群","d4":"国内供应链中心","d5":"工程部","d6":"规划二组","d7":"","d8":"","lv":"经理级","lvs":"经理级,","dep":"国内供应链中心","act":1,"bud":1},{"id":"GW01334","nm":"规划一组项目经理","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"规划一组","fam":"岗位族","seq":"专业序列","sup":"","std":"经理","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2025-04-01 14:35:51","eff":"2026-08-10","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国内包装事业群","d4":"国内供应链中心","d5":"工程部","d6":"规划一组","d7":"","d8":"","lv":"经理级","lvs":"经理级,","dep":"国内供应链中心","act":1,"bud":1},{"id":"GW01486","nm":"渠道开发经理","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"卡牌事业部","fam":"岗位族","seq":"专业序列","sup":"","std":"营销部经理","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"宋美珍","ctm":"2026-04-06 16:59:40","eff":"2026-08-10","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"新兴事业","d4":"卡牌事业部","d5":"","d6":"","d7":"","d8":"","lv":"经理级","lvs":"经理级,","dep":"卡牌事业部","act":1,"bud":1},{"id":"GW0019","nm":"营销部经理","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"营销二部","fam":"岗位族","seq":"管理序列","sup":"","std":"经理","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"admin","ctm":"1999-01-01 00:24:14","eff":"2026-08-10","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国内包装事业群","d4":"酒类事业部","d5":"营销二部","d6":"","d7":"","d8":"","lv":"经理级","lvs":"经理级,","dep":"酒类事业部","act":1,"bud":1},{"id":"GW0140","nm":"营销部经理","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"国际美奢营销部","fam":"岗位族","seq":"管理序列","sup":"国际事业部总经理","std":"经理","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"admin","ctm":"1999-01-01 00:24:14","eff":"2026-08-10","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国际事业部","d4":"国际美奢营销部","d5":"","d6":"","d7":"","d8":"","lv":"经理级","lvs":"经理级,","dep":"国际美奢营销部","act":1,"bud":1},{"id":"GW0090","nm":"营销部经理","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"国际营销三部","fam":"岗位族","seq":"管理序列","sup":"国际营销中心总监","std":"经理","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"admin","ctm":"1999-01-01 00:24:14","eff":"2026-08-10","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国际事业部","d4":"国际营销中心","d5":"国际营销三部","d6":"","d7":"","d8":"","lv":"经理级","lvs":"经理级,","dep":"国际营销中心","act":1,"bud":1},{"id":"GW0062","nm":"营销部经理","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"国际营销二部","fam":"岗位族","seq":"管理序列","sup":"国际营销中心总监","std":"经理","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"admin","ctm":"1999-01-01 00:24:14","eff":"2026-08-10","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国际事业部","d4":"国际营销中心","d5":"国际营销二部","d6":"","d7":"","d8":"","lv":"经理级","lvs":"经理级,","dep":"国际营销中心","act":1,"bud":1},{"id":"GW00224","nm":"酒类事业部总监","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"酒类事业部","fam":"岗位族","seq":"管理序列","sup":"总裁","std":"总监","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"admin","ctm":"2021-01-11 11:56:47","eff":"2026-08-10","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国内包装事业群","d4":"酒类事业部","d5":"","d6":"","d7":"","d8":"","lv":"总监级","lvs":"总监级,","dep":"酒类事业部","act":1,"bud":1},{"id":"GW0056","nm":"创意设计中心总监","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"创意设计中心","fam":"岗位族","seq":"管理序列","sup":"总裁","std":"总监","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"admin","ctm":"1999-01-01 00:24:14","eff":"2026-08-10","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"创意中心","d4":"创意设计中心","d5":"","d6":"","d7":"","d8":"","lv":"总监级","lvs":"总监级,","dep":"创意设计中心","act":1,"bud":1},{"id":"GW0112","nm":"美国子公司业务总监","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"美国营销部","fam":"岗位族","seq":"管理序列","sup":"国际事业部总经理","std":"总监","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"admin","ctm":"1999-01-01 00:24:14","eff":"2026-08-10","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国际事业部","d4":"美国营销部","d5":"","d6":"","d7":"","d8":"","lv":"经理级","lvs":"经理级,","dep":"美国营销部","act":1,"bud":1},{"id":"GW0051","nm":"品牌策略中心总监","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"品牌策略中心","fam":"岗位族","seq":"管理序列","sup":"","std":"总监","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"admin","ctm":"1999-01-01 00:24:14","eff":"2026-08-10","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"创意中心","d4":"品牌策略中心","d5":"","d6":"","d7":"","d8":"","lv":"总监级","lvs":"总监级,","dep":"品牌策略中心","act":1,"bud":1},{"id":"GW0014","nm":"国际营销中心总监","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"国际营销中心","fam":"岗位族","seq":"管理序列","sup":"国际事业部总经理","std":"总监","ab":"1/1","rel":"","pt":"1","st":"已启用","ct":"admin","ctm":"1999-01-01 00:24:14","eff":"2026-08-10","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国际事业部","d4":"国际营销中心","d5":"","d6":"","d7":"","d8":"","lv":"总监级","lvs":"总监级,","dep":"国际营销中心","act":1,"bud":1},{"id":"GW0012","nm":"总裁助理兼任茶叶包装事业部总监","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"茶叶包装事业部","fam":"岗位族","seq":"管理序列","sup":"总裁","std":"总监","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"admin","ctm":"1999-01-01 00:24:14","eff":"2026-08-10","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国内包装事业群","d4":"茶叶包装事业部","d5":"","d6":"","d7":"","d8":"","lv":"总监级","lvs":"总监级,","dep":"茶叶包装事业部","act":1,"bud":1},{"id":"GW01250","nm":"总裁助理","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"总裁办公室","fam":"岗位族","seq":"专业序列","sup":"","std":"助理","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2025-03-17 15:07:59","eff":"2026-08-10","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"总裁办公室","d4":"","d5":"","d6":"","d7":"","d8":"","lv":"总监级","lvs":"总监级,","dep":"（未填四级部门）","act":1,"bud":1},{"id":"GW01164","nm":"董事长秘书","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"董事会办公室","fam":"岗位族","seq":"专业序列","sup":"","std":"秘书","ab":"2/2","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2024-09-02 15:34:42","eff":"2026-08-10","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"董事会办公室","d4":"","d5":"","d6":"","d7":"","d8":"","lv":"经理级","lvs":"经理级,","dep":"（未填四级部门）","act":2,"bud":2},{"id":"GW01517","nm":"结构工程师","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"支持服务组","fam":"【停用】总部岗位族","seq":"职能序列","sup":"","std":"结构工程师","ab":"0/0","rel":"","pt":"0","st":"已启用","ct":"宋美珍","ctm":"2026-06-03 12:01:16","eff":"2026-08-04","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国内包装事业群","d4":"国内供应链中心","d5":"工程部","d6":"支持服务组","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"国内供应链中心","act":0,"bud":0},{"id":"GW01364","nm":"IT产品工程师","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"AI应用组","fam":"岗位族","seq":"专业序列","sup":"信息管理部经理","std":"专员","ab":"2/2","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2025-04-01 15:01:07","eff":"2026-08-03","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"经营管理中心","d4":"信息部","d5":"AI应用组","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"信息部","act":2,"bud":2},{"id":"GW01507","nm":"经管专员","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"运营管理部","fam":"岗位族","seq":"职能序列","sup":"","std":"专员","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"宋美珍","ctm":"2026-05-14 14:48:44","eff":"2026-07-23","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"经营管理中心","d4":"运营管理部","d5":"","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"运营管理部","act":1,"bud":1},{"id":"GW01514","nm":"稽查核算专员","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"运营管理部","fam":"【停用】总部岗位族","seq":"职能序列","sup":"","std":"专员","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"宋美珍","ctm":"2026-05-20 08:52:34","eff":"2026-07-23","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"经营管理中心","d4":"运营管理部","d5":"","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"运营管理部","act":1,"bud":1},{"id":"GW01489","nm":"渠道开发专员","co":"深圳市龙衍文创产品有限公司","coS":"龙衍文创","org":"业务部","fam":"岗位族","seq":"职能序列","sup":"","std":"其他","ab":"1/4","rel":"","pt":"0","st":"已启用","ct":"宋美珍","ctm":"2026-04-15 14:25:53","eff":"2026-07-23","d1":"柏星龙集团","d2":"深圳市柏星龙产业投资控股有限公司","d3":"深圳市龙衍文创产品有限公司","d4":"业务部","d5":"","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"业务部","act":1,"bud":4},{"id":"GW01460","nm":"电商运营专员","co":"深圳市龙衍文创产品有限公司","coS":"龙衍文创","org":"终端部","fam":"岗位族","seq":"职能序列","sup":"","std":"专员","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2025-12-12 18:00:54","eff":"2026-07-23","d1":"柏星龙集团","d2":"深圳市柏星龙产业投资控股有限公司","d3":"深圳市龙衍文创产品有限公司","d4":"终端部","d5":"","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"终端部","act":1,"bud":1},{"id":"GW01366","nm":"终端部经理","co":"深圳市龙衍文创产品有限公司","coS":"龙衍文创","org":"终端部","fam":"岗位族","seq":"管理序列","sup":"","std":"经理","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2025-04-01 18:31:00","eff":"2026-07-23","d1":"柏星龙集团","d2":"深圳市柏星龙产业投资控股有限公司","d3":"深圳市龙衍文创产品有限公司","d4":"终端部","d5":"","d6":"","d7":"","d8":"","lv":"经理级","lvs":"经理级,","dep":"终端部","act":1,"bud":1},{"id":"GW01343","nm":"打样组长","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"打样组","fam":"【停用】总部岗位族","seq":"技术研发序列","sup":"","std":"打样组长","ab":"0/0","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2025-04-01 14:42:35","eff":"2026-07-17","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国内包装事业群","d4":"国内供应链中心","d5":"工程部","d6":"打样组","d7":"","d8":"","lv":"主管级","lvs":"主管级,","dep":"国内供应链中心","act":0,"bud":0},{"id":"GW01469","nm":"组织与人资主管","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"人力资源与行政中心","fam":"岗位族","seq":"管理序列","sup":"","std":"人资主管","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2026-01-04 14:14:14","eff":"2026-07-13","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"人力资源与行政中心","d4":"","d5":"","d6":"","d7":"","d8":"","lv":"主管级","lvs":"主管级,","dep":"（未填四级部门）","act":1,"bud":1},{"id":"GW0114","nm":"IT工程师","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"信息部","fam":"岗位族","seq":"技术研发序列","sup":"","std":"IT工程师","ab":"0/1","rel":"","pt":"0","st":"已启用","ct":"admin","ctm":"1999-01-01 00:24:14","eff":"2026-07-08","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"经营管理中心","d4":"信息部","d5":"","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"信息部","act":0,"bud":1},{"id":"GW01306","nm":"集团出纳","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"资金组","fam":"岗位族","seq":"职能序列","sup":"","std":"会计","ab":"0/0","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2025-04-01 10:59:58","eff":"2026-07-06","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"财经管理中心","d4":"资金组","d5":"","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"资金组","act":0,"bud":0},{"id":"GW01550","nm":"资金管理兼出纳","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"资金组","fam":"【停用】总部岗位族","seq":"职能序列","sup":"","std":"会计","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"宋美珍","ctm":"2026-07-06 18:02:36","eff":"2026-07-06","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"财经管理中心","d4":"资金组","d5":"","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"资金组","act":1,"bud":1},{"id":"GW01549","nm":"子公司会计","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"财务管理部","fam":"【停用】总部岗位族","seq":"职能序列","sup":"","std":"会计","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"宋美珍","ctm":"2026-07-06 18:01:43","eff":"2026-07-06","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"财经管理中心","d4":"财务管理部","d5":"","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"财务管理部","act":1,"bud":1},{"id":"GW01189","nm":"营销运营专员","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"国内营销管理部","fam":"岗位族","seq":"职能序列","sup":"","std":"专员","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2024-10-09 14:02:02","eff":"2026-07-03","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国内包装事业群","d4":"国内营销管理部","d5":"","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"国内营销管理部","act":1,"bud":1},{"id":"GW01481","nm":"生产制造高级总经理","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"总裁办公室","fam":"岗位族","seq":"管理序列","sup":"总裁","std":"总经理","ab":"0/0","rel":"","pt":"0","st":"已启用","ct":"范师师","ctm":"2026-03-18 17:12:51","eff":"2026-07-02","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"总裁办公室","d4":"","d5":"","d6":"","d7":"","d8":"","lv":"总监级","lvs":"总监级,","dep":"（未填四级部门）","act":0,"bud":0},{"id":"GW01113","nm":"助理营销顾问","co":"深圳市龙衍文创产品有限公司","coS":"龙衍文创","org":"业务部","fam":"【停用】总部岗位族","seq":"国内营销序列","sup":"","std":"校招储备生","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2024-05-23 16:25:55","eff":"2026-07-02","d1":"柏星龙集团","d2":"深圳市柏星龙产业投资控股有限公司","d3":"深圳市龙衍文创产品有限公司","d4":"业务部","d5":"","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"业务部","act":1,"bud":1},{"id":"GW00707","nm":"插画师","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"万象工作室","fam":"岗位族","seq":"创意工作室序列","sup":"","std":"插画师","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"赵曼霖","ctm":"2023-02-03 09:47:51","eff":"2026-07-01","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"创意中心","d4":"万象工作室","d5":"","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"万象工作室","act":1,"bud":1},{"id":"GW00226","nm":"品牌策略师","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"天心星品牌组","fam":"岗位族","seq":"品牌序列","sup":"品牌策略指导","std":"品牌策略师","ab":"4/4","rel":"","pt":"0","st":"已启用","ct":"admin","ctm":"2021-01-11 14:28:50","eff":"2026-07-01","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"创意中心","d4":"品牌策略中心","d5":"天心星品牌组","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"品牌策略中心","act":4,"bud":4},{"id":"GW01359","nm":"客服工程师","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"品保组","fam":"岗位族","seq":"技术研发序列","sup":"","std":"客服工程师","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2025-04-01 14:58:30","eff":"2026-07-01","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国内包装事业群","d4":"国内供应链中心","d5":"国内质量管理部","d6":"品保组","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"国内供应链中心","act":1,"bud":1},{"id":"GW01348","nm":"工程部经理","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"工程部","fam":"岗位族","seq":"管理序列","sup":"","std":"工程经理","ab":"0/0","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2025-04-01 14:46:24","eff":"2026-07-01","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国内包装事业群","d4":"国内供应链中心","d5":"工程部","d6":"","d7":"","d8":"","lv":"经理级","lvs":"经理级,","dep":"国内供应链中心","act":0,"bud":0},{"id":"GW01406","nm":"内包装工程师","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"规划四组","fam":"【停用】总部岗位族","seq":"技术研发序列","sup":"","std":"工程师","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2025-05-30 18:14:37","eff":"2026-07-01","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国内包装事业群","d4":"国内供应链中心","d5":"工程部","d6":"规划四组","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"国内供应链中心","act":1,"bud":1},{"id":"GW01344","nm":"打样员","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"打样组","fam":"岗位族","seq":"技术研发序列","sup":"","std":"打样员","ab":"0/0","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2025-04-01 14:43:56","eff":"2026-07-01","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国内包装事业群","d4":"国内供应链中心","d5":"工程部","d6":"打样组","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"国内供应链中心","act":0,"bud":0},{"id":"GW01341","nm":"开单员","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"支持服务组","fam":"岗位族","seq":"职能序列","sup":"","std":"开单员","ab":"0/0","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2025-04-01 14:41:05","eff":"2026-07-01","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国内包装事业群","d4":"国内供应链中心","d5":"工程部","d6":"支持服务组","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"国内供应链中心","act":0,"bud":0},{"id":"GW01347","nm":"文件制作师","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"文件制作组","fam":"岗位族","seq":"技术研发序列","sup":"","std":"文件制作师","ab":"4/4","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2025-04-01 14:45:36","eff":"2026-07-01","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国内包装事业群","d4":"国内供应链中心","d5":"工程部","d6":"文件制作组","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"国内供应链中心","act":4,"bud":4},{"id":"GW01351","nm":"MC专员","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"计划与采购部","fam":"岗位族","seq":"职能序列","sup":"","std":"MC","ab":"0/0","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2025-04-01 14:49:57","eff":"2026-07-01","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国内包装事业群","d4":"国内供应链中心","d5":"计划与采购部","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"国内供应链中心","act":0,"bud":0},{"id":"GW01353","nm":"酒类交付主管","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"计划与采购部","fam":"【停用】总部岗位族","seq":"职能序列","sup":"","std":"主管","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2025-04-01 14:51:21","eff":"2026-07-01","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国内包装事业群","d4":"国内供应链中心","d5":"计划与采购部","d6":"","d7":"","d8":"","lv":"主管级","lvs":"主管级,","dep":"国内供应链中心","act":1,"bud":1},{"id":"GW00606","nm":"采购主管","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"计划与采购部","fam":"岗位族","seq":"职能序列","sup":"","std":"主管","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"王伟锋","ctm":"2022-03-25 07:47:21","eff":"2026-07-01","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国内包装事业群","d4":"国内供应链中心","d5":"计划与采购部","d6":"","d7":"","d8":"","lv":"主管级","lvs":"主管级,","dep":"国内供应链中心","act":1,"bud":1},{"id":"GW01356","nm":"跟单专员","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"计划与采购部","fam":"岗位族","seq":"职能序列","sup":"","std":"跟单专员","ab":"0/0","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2025-04-01 14:52:47","eff":"2026-07-01","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国内包装事业群","d4":"国内供应链中心","d5":"计划与采购部","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"国内供应链中心","act":0,"bud":0},{"id":"GW01357","nm":"新品类交付主管","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"计划与采购部","fam":"岗位族","seq":"职能序列","sup":"","std":"主管","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2025-04-01 14:55:00","eff":"2026-07-01","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国内包装事业群","d4":"国内供应链中心","d5":"计划与采购部","d6":"","d7":"","d8":"","lv":"主管级","lvs":"主管级,","dep":"国内供应链中心","act":1,"bud":1},{"id":"GW00705","nm":"营销顾问","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"食品营销一部","fam":"岗位族","seq":"国内营销序列","sup":"","std":"营销顾问","ab":"4/4","rel":"","pt":"0","st":"已启用","ct":"赵曼霖","ctm":"2023-01-30 17:14:44","eff":"2026-07-01","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国内包装事业群","d4":"食品包装事业部","d5":"食品营销一部","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"食品包装事业部","act":4,"bud":4},{"id":"GW0036","nm":"营销顾问","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"营销一部","fam":"岗位族","seq":"国内营销序列","sup":"营销部经理","std":"营销顾问","ab":"3/4","rel":"","pt":"0","st":"已启用","ct":"admin","ctm":"1999-01-01 00:24:14","eff":"2026-07-01","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国内包装事业群","d4":"酒类事业部","d5":"营销一部","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"酒类事业部","act":3,"bud":4},{"id":"GW01201","nm":"营销助理","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"大客户部","fam":"岗位族","seq":"职能序列","sup":"","std":"助理","ab":"2/2","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2024-11-04 14:58:42","eff":"2026-07-01","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国内包装事业群","d4":"酒类事业部","d5":"大客户部","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"酒类事业部","act":2,"bud":2},{"id":"GW01190","nm":"销售服务专员","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"国内营销管理部","fam":"岗位族","seq":"职能序列","sup":"","std":"专员","ab":"1/0","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2024-10-09 14:02:39","eff":"2026-07-01","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国内包装事业群","d4":"国内营销管理部","d5":"","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"国内营销管理部","act":1,"bud":0},{"id":"GW0142","nm":"报价员","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"国际工程部","fam":"岗位族","seq":"职能序列","sup":"国际工程部经理","std":"报价员","ab":"2/2","rel":"","pt":"0","st":"已启用","ct":"柳慧","ctm":"1999-01-01 00:24:14","eff":"2026-07-01","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国际事业部","d4":"国际供应链中心","d5":"国际工程部","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"国际供应链中心","act":2,"bud":2},{"id":"GW01545","nm":"意大利营销部经理","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"意大利营销部","fam":"【停用】总部岗位族","seq":"国际营销序列","sup":"","std":"营销部经理","ab":"0/0","rel":"","pt":"0","st":"已启用","ct":"宋美珍","ctm":"2026-07-01 14:31:47","eff":"2026-07-01","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国际事业部","d4":"意大利营销部","d5":"","d6":"","d7":"","d8":"","lv":"经理级","lvs":"经理级,","dep":"意大利营销部","act":0,"bud":0},{"id":"GW01513","nm":"SQE","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"国际质量管理部","fam":"岗位族","seq":"国际营销序列","sup":"","std":"验货员","ab":"2/3","rel":"","pt":"0","st":"已启用","ct":"宋美珍","ctm":"2026-05-19 09:22:19","eff":"2026-07-01","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国际事业部","d4":"国际质量管理部","d5":"","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"国际质量管理部","act":2,"bud":3},{"id":"GW0077","nm":"管理专员","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"国际营销中心","fam":"岗位族","seq":"职能序列","sup":"国际营销中心总监","std":"文员","ab":"0/0","rel":"","pt":"0","st":"已启用","ct":"admin","ctm":"1999-01-01 00:24:14","eff":"2026-07-01","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国际事业部","d4":"国际营销中心","d5":"","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"国际营销中心","act":0,"bud":0},{"id":"GW01510","nm":"核价员","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"国际营销中心","fam":"岗位族","seq":"技术研发序列","sup":"","std":"核价员","ab":"0/0","rel":"","pt":"0","st":"已启用","ct":"宋美珍","ctm":"2026-05-19 09:01:31","eff":"2026-07-01","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国际事业部","d4":"国际营销中心","d5":"","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"国际营销中心","act":0,"bud":0},{"id":"GW01316","nm":"客户服务专员","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"国际大客户部","fam":"岗位族","seq":"国内营销序列","sup":"","std":"服务顾问","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2025-04-01 11:59:54","eff":"2026-07-01","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国际事业部","d4":"国际营销中心","d5":"国际大客户部","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"国际营销中心","act":1,"bud":1},{"id":"GW01232","nm":"设备工程师","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"设备开发组","fam":"岗位族","seq":"技术研发序列","sup":"","std":"工程师","ab":"0/0","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2025-02-24 16:47:25","eff":"2026-07-01","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"技术中心","d4":"设备开发组","d5":"","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"设备开发组","act":0,"bud":0},{"id":"GW00619","nm":"采购主管","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"采购管理部","fam":"【停用】总部岗位族","seq":"管理序列","sup":"采购管理经理","std":"主管","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"赵曼霖","ctm":"2022-04-14 10:00:48","eff":"2026-07-01","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"资源管理中心","d4":"采购管理部","d5":"","d6":"","d7":"","d8":"","lv":"主管级","lvs":"主管级,","dep":"采购管理部","act":1,"bud":1},{"id":"GW01512","nm":"管理专员","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"国际营销管理部","fam":"岗位族","seq":"职能序列","sup":"","std":"管理专员","ab":"2/2","rel":"","pt":"0","st":"已启用","ct":"宋美珍","ctm":"2026-05-19 09:10:29","eff":"2026-07-01","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国际事业部","d4":"国际营销管理部","d5":"","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"国际营销管理部","act":2,"bud":2},{"id":"GW0096","nm":"资源开发专员","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"资源管理部","fam":"岗位族","seq":"职能序列","sup":"资源管理经理","std":"资源开发专员","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"admin","ctm":"1999-01-01 00:24:14","eff":"2026-07-01","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"资源管理中心","d4":"资源管理部","d5":"","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"资源管理部","act":1,"bud":1},{"id":"GW01092","nm":"IE工程师","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"设备开发组","fam":"岗位族","seq":"技术研发序列","sup":"","std":"IE工程师","ab":"0/0","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2024-05-08 11:38:09","eff":"2026-06-30","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"技术中心","d4":"设备开发组","d5":"","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"设备开发组","act":0,"bud":0},{"id":"GW00605","nm":"研发工程师","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"技术研发部","fam":"岗位族","seq":"技术研发序列","sup":"技术中心总监","std":"研发工程师","ab":"2/2","rel":"","pt":"0","st":"已启用","ct":"王伟锋","ctm":"2022-03-25 07:46:21","eff":"2026-06-30","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"技术中心","d4":"技术研发部","d5":"","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"技术研发部","act":2,"bud":2},{"id":"BZGW0150","nm":"人力资源专员","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"人力资源组","fam":"岗位族","seq":"职能序列","sup":"","std":"人力资源专员","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"赵曼霖","ctm":"2022-10-11 10:14:55","eff":"2026-06-29","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"人力资源与行政中心","d4":"人力资源部","d5":"人力资源组","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"人力资源部","act":1,"bud":1},{"id":"GW01540","nm":"渠道开发助理","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"卡牌事业部","fam":"【停用】总部岗位族","seq":"职能序列","sup":"","std":"助理","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"宋美珍","ctm":"2026-06-29 18:06:02","eff":"2026-06-29","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"新兴事业","d4":"卡牌事业部","d5":"","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"卡牌事业部","act":1,"bud":1},{"id":"GW01433","nm":"渠道开发专员","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"卡牌事业部","fam":"岗位族","seq":"职能序列","sup":"","std":"专员","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2025-08-01 14:25:28","eff":"2026-06-29","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"新兴事业","d4":"卡牌事业部","d5":"","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"卡牌事业部","act":1,"bud":1},{"id":"GW01539","nm":"核价员","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"国内营销管理部","fam":"【停用】总部岗位族","seq":"职能序列","sup":"","std":"核价员","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"宋美珍","ctm":"2026-06-29 18:02:13","eff":"2026-06-29","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国内包装事业群","d4":"国内营销管理部","d5":"","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"国内营销管理部","act":1,"bud":1},{"id":"GW00921","nm":"新媒体拍摄与剪辑（储）","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"市场部","fam":"岗位族","seq":"职能序列","sup":"","std":"新媒体运营专员","ab":"0/0","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2024-03-29 15:14:26","eff":"2026-06-04","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"市场部","d4":"","d5":"","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"（未填四级部门）","act":0,"bud":0},{"id":"GW00821","nm":"海外推广专员","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"市场部","fam":"岗位族","seq":"职能序列","sup":"","std":"市场推广专员","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2023-07-18 14:52:33","eff":"2026-06-04","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"市场部","d4":"","d5":"","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"（未填四级部门）","act":1,"bud":1},{"id":"GW00673","nm":"ERP工程师","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"信息部","fam":"岗位族","seq":"技术研发序列","sup":"","std":"工程师","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"柳慧","ctm":"2022-07-30 11:35:09","eff":"2026-06-04","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"经营管理中心","d4":"信息部","d5":"","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"信息部","act":1,"bud":1},{"id":"GW0109","nm":"开发工程师","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"信息部","fam":"岗位族","seq":"技术研发序列","sup":"","std":"IT工程师","ab":"2/2","rel":"","pt":"0","st":"已启用","ct":"admin","ctm":"1999-01-01 00:24:14","eff":"2026-06-04","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"经营管理中心","d4":"信息部","d5":"","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"信息部","act":2,"bud":2},{"id":"GW01372","nm":"AI专员","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"AI应用组","fam":"岗位族","seq":"职能序列","sup":"","std":"专员","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2025-04-03 14:32:14","eff":"2026-06-04","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"经营管理中心","d4":"信息部","d5":"AI应用组","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"信息部","act":1,"bud":1},{"id":"GW0052","nm":"应用系统工程师","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"信息部","fam":"岗位族","seq":"技术研发序列","sup":"","std":"IT工程师","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"admin","ctm":"1999-01-01 00:24:14","eff":"2026-06-04","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"经营管理中心","d4":"信息部","d5":"","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"信息部","act":1,"bud":1},{"id":"GW00694","nm":"IT主管","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"信息部","fam":"岗位族","seq":"职能序列","sup":"","std":"信息部主管","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"赵曼霖","ctm":"2022-11-03 15:31:14","eff":"2026-06-04","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"经营管理中心","d4":"信息部","d5":"","d6":"","d7":"","d8":"","lv":"主管级","lvs":"主管级,","dep":"信息部","act":1,"bud":1},{"id":"GW01339","nm":"助理工程师","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"规划三组","fam":"岗位族","seq":"技术研发序列","sup":"","std":"规划工程师","ab":"0/0","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2025-04-01 14:39:08","eff":"2026-06-03","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国内包装事业群","d4":"国内供应链中心","d5":"工程部","d6":"规划三组","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"国内供应链中心","act":0,"bud":0},{"id":"GW01345","nm":"结构工程师","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"打样组","fam":"岗位族","seq":"职能序列","sup":"","std":"结构工程师","ab":"0/0","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2025-04-01 14:44:19","eff":"2026-06-03","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国内包装事业群","d4":"国内供应链中心","d5":"工程部","d6":"打样组","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"国内供应链中心","act":0,"bud":0},{"id":"GW01320","nm":"内包装工程师","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"国际内包礼品部","fam":"岗位族","seq":"技术研发序列","sup":"","std":"工程师","ab":"2/2","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2025-04-01 14:06:19","eff":"2026-06-01","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国际事业部","d4":"国际供应链中心","d5":"国际内包礼品部","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"国际供应链中心","act":2,"bud":2},{"id":"GW01509","nm":"内包跟单员","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"国际内包礼品部","fam":"岗位族","seq":"职能序列","sup":"","std":"跟单专员","ab":"0/0","rel":"","pt":"0","st":"已启用","ct":"宋美珍","ctm":"2026-05-14 16:39:49","eff":"2026-06-01","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国际事业部","d4":"国际供应链中心","d5":"国际内包礼品部","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"国际供应链中心","act":0,"bud":0},{"id":"GW01367","nm":"供应链专员","co":"深圳市龙衍文创产品有限公司","coS":"龙衍文创","org":"产品部","fam":"岗位族","seq":"职能序列","sup":"","std":"专员","ab":"2/2","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2025-04-01 18:32:51","eff":"2026-05-25","d1":"柏星龙集团","d2":"深圳市柏星龙产业投资控股有限公司","d3":"深圳市龙衍文创产品有限公司","d4":"产品部","d5":"","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"产品部","act":2,"bud":2},{"id":"GW01221","nm":"产品设计师","co":"深圳市龙衍文创产品有限公司","coS":"龙衍文创","org":"产品部","fam":"岗位族","seq":"创意设计序列","sup":"","std":"平面设计师","ab":"2/1","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2025-01-21 18:10:56","eff":"2026-05-25","d1":"柏星龙集团","d2":"深圳市柏星龙产业投资控股有限公司","d3":"深圳市龙衍文创产品有限公司","d4":"产品部","d5":"","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"产品部","act":2,"bud":1},{"id":"GW01225","nm":"新媒体运营专员","co":"深圳市龙衍文创产品有限公司","coS":"龙衍文创","org":"终端部","fam":"岗位族","seq":"职能序列","sup":"","std":"新媒体运营专员","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2025-01-21 18:18:00","eff":"2026-05-25","d1":"柏星龙集团","d2":"深圳市柏星龙产业投资控股有限公司","d3":"深圳市龙衍文创产品有限公司","d4":"终端部","d5":"","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"终端部","act":1,"bud":1},{"id":"GW01395","nm":"总账会计兼涉外会计","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"财务管理部","fam":"岗位族","seq":"职能序列","sup":"","std":"会计","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2025-04-19 10:24:20","eff":"2026-05-21","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"财经管理中心","d4":"财务管理部","d5":"","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"财务管理部","act":1,"bud":1},{"id":"GW01302","nm":"财务管理主管","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"财务管理部","fam":"岗位族","seq":"职能序列","sup":"","std":"主管","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2025-04-01 10:47:34","eff":"2026-05-21","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"财经管理中心","d4":"财务管理部","d5":"","d6":"","d7":"","d8":"","lv":"主管级","lvs":"主管级,","dep":"财务管理部","act":1,"bud":1},{"id":"GW01515","nm":"子公司财务经理","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"财务管理部","fam":"岗位族","seq":"管理序列","sup":"","std":"财务经理","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"宋美珍","ctm":"2026-05-21 17:45:58","eff":"2026-05-21","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"财经管理中心","d4":"财务管理部","d5":"","d6":"","d7":"","d8":"","lv":"经理级","lvs":"经理级,","dep":"财务管理部","act":1,"bud":1},{"id":"GW01337","nm":"规划工程师","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"规划二组","fam":"岗位族","seq":"技术研发序列","sup":"","std":"规划工程师","ab":"2/2","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2025-04-01 14:38:08","eff":"2026-05-21","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国内包装事业群","d4":"国内供应链中心","d5":"工程部","d6":"规划二组","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"国内供应链中心","act":2,"bud":2},{"id":"GW00225","nm":"客服工程师","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"国内质量管理部","fam":"岗位族","seq":"技术研发序列","sup":"国内质量管理部经理","std":"QA","ab":"0/0","rel":"","pt":"0","st":"已启用","ct":"宋美珍","ctm":"2026-05-20 19:20:29","eff":"2026-05-20","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国内包装事业群","d4":"国内供应链中心","d5":"国内质量管理部","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"国内供应链中心","act":0,"bud":0},{"id":"GW0023","nm":"国内质量管理部经理","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"国内质量管理部","fam":"岗位族","seq":"管理序列","sup":"","std":"经理","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"宋美珍","ctm":"2026-05-20 19:20:29","eff":"2026-05-20","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国内包装事业群","d4":"国内供应链中心","d5":"国内质量管理部","d6":"","d7":"","d8":"","lv":"经理级","lvs":"经理级,","dep":"国内供应链中心","act":1,"bud":1},{"id":"GW00239","nm":"技术中心总监","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"技术中心","fam":"岗位族","seq":"管理序列","sup":"","std":"总监","ab":"0/1","rel":"","pt":"0","st":"已启用","ct":"宋美珍","ctm":"2026-05-20 19:20:29","eff":"2026-05-20","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"技术中心","d4":"","d5":"","d6":"","d7":"","d8":"","lv":"总监级","lvs":"总监级,","dep":"（未填四级部门）","act":0,"bud":1},{"id":"GW0072","nm":"外贸业务员","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"国际营销一部","fam":"岗位族","seq":"国际营销序列","sup":"","std":"外贸业务员","ab":"0/0","rel":"","pt":"0","st":"已启用","ct":"宋美珍","ctm":"2026-05-20 16:28:07","eff":"2026-05-20","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国际事业部","d4":"国际营销中心","d5":"国际营销一部","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"国际营销中心","act":0,"bud":0},{"id":"GW01410","nm":"卡牌事业部总监","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"卡牌事业部","fam":"岗位族","seq":"管理序列","sup":"","std":"总监","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2025-06-17 10:38:50","eff":"2026-05-15","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"新兴事业","d4":"卡牌事业部","d5":"","d6":"","d7":"","d8":"","lv":"总监级","lvs":"","dep":"卡牌事业部","act":1,"bud":1},{"id":"GW01434","nm":"商务专员","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"卡牌事业部","fam":"岗位族","seq":"职能序列","sup":"","std":"专员","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2025-12-02 16:58:03","eff":"2026-05-15","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"新兴事业","d4":"卡牌事业部","d5":"","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"卡牌事业部","act":1,"bud":1},{"id":"GW0083","nm":"国内供应链中心总监","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"国内供应链中心","fam":"岗位族","seq":"管理序列","sup":"总裁","std":"总监","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"admin","ctm":"1999-01-01 00:24:14","eff":"2026-05-14","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国内包装事业群","d4":"国内供应链中心","d5":"","d6":"","d7":"","d8":"","lv":"总监级","lvs":"总监级,","dep":"国内供应链中心","act":1,"bud":1},{"id":"GW01503","nm":"核价员","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"国际营销管理部","fam":"【停用】总部岗位族","seq":"职能序列","sup":"","std":"核价员","ab":"0/1","rel":"","pt":"0","st":"已启用","ct":"宋美珍","ctm":"2026-05-14 10:28:16","eff":"2026-05-14","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国际事业部","d4":"国际营销管理部","d5":"","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"国际营销管理部","act":0,"bud":1},{"id":"GW01309","nm":"信息管理部经理","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"信息部","fam":"岗位族","seq":"管理序列","sup":"","std":"经理","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2025-04-01 11:52:08","eff":"2026-05-14","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"经营管理中心","d4":"信息部","d5":"","d6":"","d7":"","d8":"","lv":"经理级","lvs":"经理级,","dep":"信息部","act":1,"bud":1},{"id":"GW01500","nm":"流程专员","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"流程组","fam":"岗位族","seq":"职能序列","sup":"","std":"流程专员","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"宋美珍","ctm":"2026-05-13 20:50:17","eff":"2026-05-13","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"经营管理中心","d4":"流程组","d5":"","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"流程组","act":1,"bud":1},{"id":"GW00209","nm":"人力资源与行政中心总监","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"人力资源与行政中心","fam":"岗位族","seq":"管理序列","sup":"","std":"总监","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"admin","ctm":"2020-10-23 09:08:31","eff":"2026-05-13","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"人力资源与行政中心","d4":"","d5":"","d6":"","d7":"","d8":"","lv":"总监级","lvs":"总监级,","dep":"（未填四级部门）","act":1,"bud":1},{"id":"GW01497","nm":"研发助理","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"创意中心","fam":"岗位族","seq":"职能序列","sup":"","std":"助理","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"宋美珍","ctm":"2026-05-13 20:37:35","eff":"2026-05-13","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"创意中心","d4":"","d5":"","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"（未填四级部门）","act":1,"bud":1},{"id":"GW00702","nm":"食品包装事业部总监","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"食品包装事业部","fam":"岗位族","seq":"管理序列","sup":"","std":"总监","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"赵曼霖","ctm":"2023-01-03 11:59:05","eff":"2026-05-13","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国内包装事业群","d4":"食品包装事业部","d5":"","d6":"","d7":"","d8":"","lv":"总监级","lvs":"总监级,","dep":"食品包装事业部","act":1,"bud":1},{"id":"GW01496","nm":"柏叔工作室首席品牌专家","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"柏叔工作室","fam":"岗位族","seq":"管理序列","sup":"","std":"总监","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"宋美珍","ctm":"2026-05-13 20:23:56","eff":"2026-05-13","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"创意中心","d4":"柏叔工作室","d5":"","d6":"","d7":"","d8":"","lv":"总监级","lvs":"总监级,","dep":"柏叔工作室","act":1,"bud":1},{"id":"GW00579","nm":"计划与采购部经理","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"计划与采购部","fam":"岗位族","seq":"管理序列","sup":"","std":"经理","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"王伟锋","ctm":"2022-03-22 17:14:50","eff":"2026-05-13","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国内包装事业群","d4":"国内供应链中心","d5":"计划与采购部","d6":"","d7":"","d8":"","lv":"经理级","lvs":"经理级,","dep":"国内供应链中心","act":1,"bud":1},{"id":"GW01183","nm":"工程部经理","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"工程部","fam":"岗位族","seq":"管理序列","sup":"","std":"经理","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2024-09-27 09:19:06","eff":"2026-05-13","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国内包装事业群","d4":"国内供应链中心","d5":"工程部","d6":"","d7":"","d8":"","lv":"经理级","lvs":"经理级,","dep":"国内供应链中心","act":1,"bud":1},{"id":"GW00228","nm":"国际供应链中心总监","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"国际供应链中心","fam":"岗位族","seq":"管理序列","sup":"国际事业部总经理","std":"总监","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"admin","ctm":"2021-01-11 14:37:14","eff":"2026-05-13","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国际事业部","d4":"国际供应链中心","d5":"","d6":"","d7":"","d8":"","lv":"总监级","lvs":"总监级,","dep":"国际供应链中心","act":1,"bud":1},{"id":"GW01493","nm":"总裁助理兼经营管理中心总监","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"经营管理中心","fam":"岗位族","seq":"管理序列","sup":"","std":"总监","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"宋美珍","ctm":"2026-05-13 19:45:30","eff":"2026-05-13","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"经营管理中心","d4":"","d5":"","d6":"","d7":"","d8":"","lv":"总监级","lvs":"总监级,","dep":"（未填四级部门）","act":1,"bud":1},{"id":"GW01492","nm":"创意中心代理副总裁","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"创意中心","fam":"岗位族","seq":"管理序列","sup":"","std":"副总裁","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"宋美珍","ctm":"2026-05-13 19:37:04","eff":"2026-05-13","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"创意中心","d4":"","d5":"","d6":"","d7":"","d8":"","lv":"总裁级","lvs":"总裁级,","dep":"（未填四级部门）","act":1,"bud":1},{"id":"GW01233","nm":"品保主管","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"国内质量管理部","fam":"岗位族","seq":"职能序列","sup":"","std":"主管","ab":"0/0","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2025-04-02 14:15:42","eff":"2026-05-01","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国内包装事业群","d4":"国内供应链中心","d5":"国内质量管理部","d6":"","d7":"","d8":"","lv":"主管级","lvs":"","dep":"国内供应链中心","act":0,"bud":0},{"id":"GW00730","nm":"QE","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"国内质量管理部","fam":"岗位族","seq":"技术研发序列","sup":"","std":"工程师","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"赵曼霖","ctm":"2025-02-24 16:49:12","eff":"2026-05-01","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国内包装事业群","d4":"国内供应链中心","d5":"国内质量管理部","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"国内供应链中心","act":1,"bud":1},{"id":"GW01358","nm":"品保主管","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"品保组","fam":"岗位族","seq":"职能序列","sup":"","std":"主管","ab":"0/0","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2025-11-28 12:08:47","eff":"2026-05-01","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国内包装事业群","d4":"国内供应链中心","d5":"国内质量管理部","d6":"品保组","d7":"","d8":"","lv":"主管级","lvs":"主管级,","dep":"国内供应链中心","act":0,"bud":0},{"id":"GW01234","nm":"体系专员","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"国内质量管理部","fam":"岗位族","seq":"职能序列","sup":"","std":"专员","ab":"0/0","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2025-09-10 15:47:43","eff":"2026-05-01","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国内包装事业群","d4":"国内供应链中心","d5":"国内质量管理部","d6":"","d7":"","d8":"","lv":"员工级","lvs":"","dep":"国内供应链中心","act":0,"bud":0},{"id":"GW01393","nm":"助理包装设计师","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"天王星创意组","fam":"岗位族","seq":"创意设计序列","sup":"","std":"助理包装设计师","ab":"0/0","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2025-12-01 10:32:52","eff":"2026-05-01","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"创意中心","d4":"创意设计中心","d5":"天王星创意组","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"创意设计中心","act":0,"bud":0},{"id":"GW00722","nm":"包装设计师","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"食品创意组","fam":"岗位族","seq":"创意设计序列","sup":"","std":"包装设计师","ab":"0/0","rel":"","pt":"0","st":"已启用","ct":"赵曼霖","ctm":"2025-04-02 14:38:58","eff":"2026-05-01","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"创意中心","d4":"创意设计中心","d5":"食品创意组","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"创意设计中心","act":0,"bud":0},{"id":"GW01365","nm":"管理专员","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"创意设计中心","fam":"岗位族","seq":"职能序列","sup":"","std":"管理专员","ab":"0/0","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2025-06-20 18:03:52","eff":"2026-05-01","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"创意中心","d4":"创意设计中心","d5":"","d6":"","d7":"","d8":"","lv":"员工级","lvs":"","dep":"创意设计中心","act":0,"bud":0},{"id":"GW01420","nm":"助理包装设计师","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"北极星创意组","fam":"岗位族","seq":"职能序列","sup":"","std":"实习生","ab":"0/0","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2025-11-07 15:47:20","eff":"2026-05-01","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"创意中心","d4":"创意设计中心","d5":"北极星创意组","d6":"","d7":"","d8":"","lv":"实习生","lvs":"实习生,","dep":"创意设计中心","act":0,"bud":0},{"id":"GW00719","nm":"包装设计师","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"茶叶创意组","fam":"岗位族","seq":"创意设计序列","sup":"","std":"包装设计师","ab":"0/0","rel":"","pt":"0","st":"已启用","ct":"赵曼霖","ctm":"2025-04-02 14:39:59","eff":"2026-05-01","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"创意中心","d4":"创意设计中心","d5":"茶叶创意组","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"创意设计中心","act":0,"bud":0},{"id":"GW00231","nm":"首席创意官","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"万象工作室","fam":"岗位族","seq":"创意工作室序列","sup":"创意设计中心总监","std":"创意指导","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"admin","ctm":"2021-02-02 08:28:45","eff":"2026-05-13","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"创意中心","d4":"万象工作室","d5":"","d6":"","d7":"","d8":"","lv":"总监级技术专家","lvs":"总监级技术专家,","dep":"万象工作室","act":1,"bud":1},{"id":"GW0011","nm":"首席创意官","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"BA工作室","fam":"岗位族","seq":"创意工作室序列","sup":"创意设计中心总监","std":"创意指导","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"admin","ctm":"1999-01-01 00:24:14","eff":"2026-05-13","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"创意中心","d4":"BA工作室","d5":"","d6":"","d7":"","d8":"","lv":"总监级技术专家","lvs":"总监级技术专家,","dep":"BA工作室","act":1,"bud":1},{"id":"GW0047","nm":"创意官","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"BA工作室","fam":"岗位族","seq":"创意工作室序列","sup":"首席创意官","std":"创意指导","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"admin","ctm":"1999-01-01 00:24:14","eff":"2026-05-13","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"创意中心","d4":"BA工作室","d5":"","d6":"","d7":"","d8":"","lv":"经理级技术专家","lvs":"经理级技术专家,","dep":"BA工作室","act":1,"bud":1},{"id":"GW00607","nm":"3D动画师","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"万象工作室","fam":"岗位族","seq":"创意工作室序列","sup":"首席创意官","std":"3D动画师","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"陈佳喜","ctm":"2022-03-31 17:13:15","eff":"2026-05-13","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"创意中心","d4":"万象工作室","d5":"","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"万象工作室","act":1,"bud":1},{"id":"GW00211","nm":"插画师","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"BA工作室","fam":"岗位族","seq":"创意工作室序列","sup":"首席创意官","std":"设计师","ab":"0/0","rel":"","pt":"0","st":"已启用","ct":"admin","ctm":"2020-11-09 11:52:38","eff":"2026-05-13","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"创意中心","d4":"BA工作室","d5":"","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"BA工作室","act":0,"bud":0},{"id":"GW01452","nm":"品牌策略师","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"品牌策略中心","fam":"岗位族","seq":"品牌序列","sup":"","std":"品牌策略师","ab":"0/0","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2025-11-03 17:45:36","eff":"2026-05-01","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"创意中心","d4":"品牌策略中心","d5":"","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"品牌策略中心","act":0,"bud":0},{"id":"GW01425","nm":"实习生（品牌策略师）","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"品牌策略中心","fam":"岗位族","seq":"职能序列","sup":"","std":"实习生","ab":"0/0","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2025-07-11 14:03:57","eff":"2026-05-01","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"创意中心","d4":"品牌策略中心","d5":"","d6":"","d7":"","d8":"","lv":"实习生","lvs":"实习生,","dep":"品牌策略中心","act":0,"bud":0},{"id":"GW0003","nm":"副总裁","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"总裁办公室","fam":"岗位族","seq":"管理序列","sup":"总裁","std":"副总裁","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"admin","ctm":"1999-01-01 00:24:14","eff":"2026-05-13","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"总裁办公室","d4":"","d5":"","d6":"","d7":"","d8":"","lv":"总裁级","lvs":"总裁级,","dep":"（未填四级部门）","act":1,"bud":1},{"id":"GW01215","nm":"日化事业部经理","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"日化包装营销部","fam":"岗位族","seq":"管理序列","sup":"","std":"经理","ab":"0/1","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2025-01-14 17:45:09","eff":"2026-05-01","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国内包装事业群","d4":"日化包装营销部","d5":"","d6":"","d7":"","d8":"","lv":"经理级","lvs":"","dep":"日化包装营销部","act":0,"bud":1},{"id":"GW01217","nm":"跟单专员","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"日化包装营销部","fam":"岗位族","seq":"职能序列","sup":"","std":"跟单专员","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2025-01-14 17:46:38","eff":"2026-05-01","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国内包装事业群","d4":"日化包装营销部","d5":"","d6":"","d7":"","d8":"","lv":"员工级","lvs":"","dep":"日化包装营销部","act":1,"bud":1},{"id":"GW01413","nm":"营销顾问（校招储备）","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"茶叶营销部","fam":"岗位族","seq":"国内营销序列","sup":"","std":"营销顾问（储）","ab":"0/0","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2025-11-07 16:27:33","eff":"2026-05-01","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国内包装事业群","d4":"茶叶包装事业部","d5":"茶叶营销部","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"茶叶包装事业部","act":0,"bud":0},{"id":"GW00701","nm":"营销部经理","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"茶叶包装事业部","fam":"岗位族","seq":"管理序列","sup":"","std":"经理","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"赵曼霖","ctm":"2025-04-01 14:16:45","eff":"2026-05-01","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国内包装事业群","d4":"茶叶包装事业部","d5":"","d6":"","d7":"","d8":"","lv":"经理级","lvs":"经理级,","dep":"茶叶包装事业部","act":1,"bud":1},{"id":"GW01412","nm":"营销顾问（校招储备）","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"食品营销一部","fam":"岗位族","seq":"国内营销序列","sup":"","std":"营销顾问（储）","ab":"0/0","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2025-11-07 16:27:23","eff":"2026-05-01","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国内包装事业群","d4":"食品包装事业部","d5":"食品营销一部","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"食品包装事业部","act":0,"bud":0},{"id":"GW01455","nm":"营销部经理","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"食品营销一部","fam":"岗位族","seq":"管理序列","sup":"","std":"营销部经理","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2025-11-24 18:30:58","eff":"2026-05-01","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国内包装事业群","d4":"食品包装事业部","d5":"食品营销一部","d6":"","d7":"","d8":"","lv":"经理级","lvs":"经理级,","dep":"食品包装事业部","act":1,"bud":1},{"id":"GW01162","nm":"营销助理","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"食品营销一部","fam":"岗位族","seq":"国内营销序列","sup":"","std":"营销顾问","ab":"0/0","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2025-11-24 18:31:30","eff":"2026-05-01","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国内包装事业群","d4":"食品包装事业部","d5":"食品营销一部","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"食品包装事业部","act":0,"bud":0},{"id":"GW01200","nm":"大客户部经理","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"大客户部","fam":"岗位族","seq":"管理序列","sup":"","std":"经理","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2024-11-04 14:56:54","eff":"2026-05-01","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国内包装事业群","d4":"酒类事业部","d5":"大客户部","d6":"","d7":"","d8":"","lv":"经理级","lvs":"","dep":"酒类事业部","act":1,"bud":1},{"id":"GW00706","nm":"管理专员","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"酒类事业部","fam":"岗位族","seq":"职能序列","sup":"","std":"管理专员","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"赵曼霖","ctm":"2023-02-03 08:45:54","eff":"2026-05-01","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国内包装事业群","d4":"酒类事业部","d5":"","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"酒类事业部","act":1,"bud":1},{"id":"GW01427","nm":"实习生（营销顾问）","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"大客户部","fam":"岗位族","seq":"职能序列","sup":"","std":"实习生","ab":"0/0","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2025-11-07 16:25:44","eff":"2026-05-01","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国内包装事业群","d4":"酒类事业部","d5":"大客户部","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"酒类事业部","act":0,"bud":0},{"id":"GW00447","nm":"营销经理","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"酒类事业部","fam":"岗位族","seq":"管理序列","sup":"酒类事业部总监","std":"经理","ab":"0/0","rel":"","pt":"0","st":"已启用","ct":"汪佳欣","ctm":"2025-04-02 14:33:46","eff":"2026-05-01","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国内包装事业群","d4":"酒类事业部","d5":"","d6":"","d7":"","d8":"","lv":"经理级","lvs":"经理级,","dep":"酒类事业部","act":0,"bud":0},{"id":"GW01248","nm":"销售管理专员","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"国内营销管理部","fam":"岗位族","seq":"职能序列","sup":"","std":"专员","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2025-03-17 14:41:19","eff":"2026-05-01","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国内包装事业群","d4":"国内营销管理部","d5":"","d6":"","d7":"","d8":"","lv":"员工级","lvs":"","dep":"国内营销管理部","act":1,"bud":1},{"id":"GW01184","nm":"销售运营部经理","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"国内营销管理部","fam":"岗位族","seq":"管理序列","sup":"","std":"经理","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2024-09-27 09:23:18","eff":"2026-05-01","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国内包装事业群","d4":"国内营销管理部","d5":"","d6":"","d7":"","d8":"","lv":"经理级","lvs":"经理级,","dep":"国内营销管理部","act":1,"bud":1},{"id":"GW01192","nm":"采购专员（储）","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"计划与采购部","fam":"岗位族","seq":"职能序列","sup":"","std":"采购专员","ab":"0/0","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2025-04-02 14:01:39","eff":"2026-05-01","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国内包装事业群","d4":"国内供应链中心","d5":"计划与采购部","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"国内供应链中心","act":0,"bud":0},{"id":"GW00582","nm":"材料采购专员","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"计划与采购部","fam":"岗位族","seq":"职能序列","sup":"","std":"采购专员","ab":"0/0","rel":"","pt":"0","st":"已启用","ct":"柳慧","ctm":"2025-04-01 14:56:11","eff":"2026-05-01","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国内包装事业群","d4":"国内供应链中心","d5":"计划与采购部","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"国内供应链中心","act":0,"bud":0},{"id":"GW01354","nm":"跟单专员","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"计划与采购部","fam":"岗位族","seq":"职能序列","sup":"","std":"跟单专员","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2025-11-28 12:08:31","eff":"2026-05-13","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国内包装事业群","d4":"国内供应链中心","d5":"计划与采购部","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"国内供应链中心","act":1,"bud":1},{"id":"GW01350","nm":"PC专员","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"计划与采购部","fam":"岗位族","seq":"职能序列","sup":"","std":"PC","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2025-04-01 14:49:29","eff":"2026-05-13","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国内包装事业群","d4":"国内供应链中心","d5":"计划与采购部","d6":"","d7":"","d8":"","lv":"员工级","lvs":"","dep":"国内供应链中心","act":1,"bud":1},{"id":"GW00920","nm":"新媒体运营专员（储）","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"市场部","fam":"岗位族","seq":"职能序列","sup":"","std":"新媒体运营专员","ab":"0/0","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2025-04-02 11:46:50","eff":"2026-05-01","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"市场部","d4":"","d5":"","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"（未填四级部门）","act":0,"bud":0},{"id":"GW00256","nm":"品牌运营专员","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"市场部","fam":"岗位族","seq":"职能序列","sup":"市场部经理兼总裁秘书","std":"品牌运营专员","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"柳慧","ctm":"2021-05-12 09:52:19","eff":"2026-05-01","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"市场部","d4":"","d5":"","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"（未填四级部门）","act":1,"bud":1},{"id":"GW00255","nm":"新媒体运营专员","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"市场部","fam":"岗位族","seq":"职能序列","sup":"市场部经理兼总裁秘书","std":"新媒体编辑","ab":"2/2","rel":"","pt":"0","st":"已启用","ct":"柳慧","ctm":"2021-05-12 09:49:53","eff":"2026-05-01","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"市场部","d4":"","d5":"","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"（未填四级部门）","act":2,"bud":2},{"id":"GW0108","nm":"市场推广专员","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"市场部","fam":"岗位族","seq":"职能序列","sup":"市场部经理兼总裁秘书","std":"市场推广专员","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"admin","ctm":"2024-06-26 18:52:00","eff":"2026-05-01","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"市场部","d4":"","d5":"","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"（未填四级部门）","act":1,"bud":1},{"id":"GW01405","nm":"资料管理员","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"支持服务组","fam":"岗位族","seq":"职能序列","sup":"","std":"资料管理员","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2025-05-30 17:57:00","eff":"2026-05-01","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国内包装事业群","d4":"国内供应链中心","d5":"工程部","d6":"支持服务组","d7":"","d8":"","lv":"员工级","lvs":"","dep":"国内供应链中心","act":1,"bud":1},{"id":"GW01346","nm":"文件制作组长","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"文件制作组","fam":"岗位族","seq":"职能序列","sup":"","std":"制作组长","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2025-04-01 14:45:07","eff":"2026-05-01","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国内包装事业群","d4":"国内供应链中心","d5":"工程部","d6":"文件制作组","d7":"","d8":"","lv":"主管级","lvs":"","dep":"国内供应链中心","act":1,"bud":1},{"id":"GW00581","nm":"PMC专员","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"计划与采购部","fam":"岗位族","seq":"职能序列","sup":"","std":"物流专员","ab":"0/0","rel":"","pt":"0","st":"已启用","ct":"柳慧","ctm":"2025-04-02 14:00:47","eff":"2026-05-01","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国内包装事业群","d4":"国内供应链中心","d5":"计划与采购部","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"国内供应链中心","act":0,"bud":0},{"id":"GW00591","nm":"国内供应链管理中心总监助理","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"国内供应链中心","fam":"岗位族","seq":"管理序列","sup":"国内供应链中心总监","std":"经理","ab":"0/0","rel":"","pt":"0","st":"已启用","ct":"王伟锋","ctm":"2025-04-02 14:03:06","eff":"2026-05-01","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国内包装事业群","d4":"国内供应链中心","d5":"","d6":"","d7":"","d8":"","lv":"经理级","lvs":"经理级,","dep":"国内供应链中心","act":0,"bud":0},{"id":"GW01465","nm":"董事长助理","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"董事会办公室","fam":"岗位族","seq":"管理序列","sup":"","std":"董事长助理","ab":"0/0","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2025-12-24 08:29:19","eff":"2026-01-27","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"董事会办公室","d4":"","d5":"","d6":"","d7":"","d8":"","lv":"总监级","lvs":"总监级,","dep":"（未填四级部门）","act":0,"bud":0},{"id":"BZGW0014","nm":"人力资源专员","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"薪酬绩效组","fam":"岗位族","seq":"职能序列","sup":"","std":"薪酬核算专员","ab":"0/0","rel":"","pt":"0","st":"已启用","ct":"赵曼霖","ctm":"2022-10-10 16:14:40","eff":"2026-01-27","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"人力资源与行政中心","d4":"人力资源部","d5":"薪酬绩效组","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"人力资源部","act":0,"bud":0},{"id":"BZGW0143","nm":"组织与招聘主管","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"人力资源组","fam":"岗位族","seq":"职能序列","sup":"","std":"招聘主管","ab":"0/0","rel":"","pt":"0","st":"已启用","ct":"赵曼霖","ctm":"2022-10-11 10:10:14","eff":"2026-01-27","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"人力资源与行政中心","d4":"人力资源部","d5":"人力资源组","d6":"","d7":"","d8":"","lv":"主管级","lvs":"主管级,","dep":"人力资源部","act":0,"bud":0},{"id":"GW01389","nm":"人力资源专员（储备）","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"人力资源与行政中心","fam":"岗位族","seq":"职能序列","sup":"","std":"人力资源专员","ab":"0/0","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2025-04-14 15:23:01","eff":"2026-01-27","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"人力资源与行政中心","d4":"","d5":"","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"（未填四级部门）","act":0,"bud":0},{"id":"GW01156","nm":"招聘专员","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"人力资源组","fam":"岗位族","seq":"职能序列","sup":"","std":"招聘专员","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2024-08-15 17:18:59","eff":"2026-01-26","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"人力资源与行政中心","d4":"人力资源部","d5":"人力资源组","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"人力资源部","act":1,"bud":1},{"id":"GW01471","nm":"人力资源主管","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"人力资源组","fam":"岗位族","seq":"职能序列","sup":"","std":"主管","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2026-01-19 08:41:43","eff":"2026-01-19","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"人力资源与行政中心","d4":"人力资源部","d5":"人力资源组","d6":"","d7":"","d8":"","lv":"主管级","lvs":"主管级,","dep":"人力资源部","act":1,"bud":1},{"id":"GW01418","nm":"设计师（校招储备）","co":"深圳市龙衍文创产品有限公司","coS":"龙衍文创","org":"产品部","fam":"岗位族","seq":"创意设计序列","sup":"","std":"设计师","ab":"0/0","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2026-01-05 17:55:43","eff":"2026-01-05","d1":"柏星龙集团","d2":"深圳市柏星龙产业投资控股有限公司","d3":"深圳市龙衍文创产品有限公司","d4":"产品部","d5":"","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"产品部","act":0,"bud":0},{"id":"GW01464","nm":"产品主管","co":"深圳市龙衍文创产品有限公司","coS":"龙衍文创","org":"产品部","fam":"岗位族","seq":"职能序列","sup":"","std":"主管","ab":"2/2","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2026-01-04 14:18:18","eff":"2026-01-04","d1":"柏星龙集团","d2":"深圳市柏星龙产业投资控股有限公司","d3":"深圳市龙衍文创产品有限公司","d4":"产品部","d5":"","d6":"","d7":"","d8":"","lv":"主管级","lvs":"主管级,","dep":"产品部","act":2,"bud":2},{"id":"GW01310","nm":"战略与市场中心总监","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"市场部","fam":"岗位族","seq":"管理序列","sup":"","std":"总监","ab":"0/0","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2025-11-28 11:34:03","eff":"2025-11-28","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"市场部","d4":"","d5":"","d6":"","d7":"","d8":"","lv":"总监级","lvs":"总监级,","dep":"（未填四级部门）","act":0,"bud":0},{"id":"GW01311","nm":"战略专员","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"市场部","fam":"岗位族","seq":"职能序列","sup":"","std":"专员","ab":"0/0","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2025-11-28 11:33:36","eff":"2025-11-28","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"市场部","d4":"","d5":"","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"（未填四级部门）","act":0,"bud":0},{"id":"BZGW0145","nm":"人力资源专员","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"薪酬绩效组","fam":"岗位族","seq":"职能序列","sup":"","std":"绩效管理专员","ab":"0/0","rel":"","pt":"0","st":"已启用","ct":"赵曼霖","ctm":"2025-11-28 11:15:47","eff":"2025-11-28","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"人力资源与行政中心","d4":"人力资源部","d5":"薪酬绩效组","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"人力资源部","act":0,"bud":0},{"id":"GW01417","nm":"规划工程师","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"国际工程部","fam":"岗位族","seq":"技术研发序列","sup":"","std":"规划工程师","ab":"0/0","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2025-11-07 16:19:23","eff":"2025-11-10","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国际事业部","d4":"国际供应链中心","d5":"国际工程部","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"国际供应链中心","act":0,"bud":0},{"id":"GW01428","nm":"实习生（营销顾问）","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"国际美奢营销部","fam":"岗位族","seq":"职能序列","sup":"","std":"实习生","ab":"0/0","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2025-11-07 16:18:57","eff":"2025-11-10","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国际事业部","d4":"国际美奢营销部","d5":"","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"国际美奢营销部","act":0,"bud":0},{"id":"GW00613","nm":"董事长","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"董事长办公室","fam":"岗位族","seq":"管理序列","sup":"","std":"董事长","ab":"0/0","rel":"","pt":"0","st":"已启用","ct":"柳慧","ctm":"2025-11-07 15:52:53","eff":"2025-11-10","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"董事长办公室","d4":"","d5":"","d6":"","d7":"","d8":"","lv":"总裁级","lvs":"总裁级,","dep":"（未填四级部门）","act":0,"bud":0},{"id":"GW00290","nm":"董事长助理（储）","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"董事长办公室","fam":"岗位族","seq":"管理序列","sup":"","std":"董事长助理","ab":"0/0","rel":"","pt":"0","st":"已启用","ct":"柳慧","ctm":"2025-11-07 15:52:44","eff":"2025-11-10","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"董事长办公室","d4":"","d5":"","d6":"","d7":"","d8":"","lv":"总监级","lvs":"总监级,","dep":"（未填四级部门）","act":0,"bud":0},{"id":"GW00828","nm":"董事长秘书","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"董事长办公室","fam":"岗位族","seq":"管理序列","sup":"","std":"秘书","ab":"0/0","rel":"","pt":"0","st":"已启用","ct":"柳慧","ctm":"2025-11-07 15:52:33","eff":"2025-11-10","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"董事长办公室","d4":"","d5":"","d6":"","d7":"","d8":"","lv":"经理级","lvs":"经理级,","dep":"（未填四级部门）","act":0,"bud":0},{"id":"GW01415","nm":"研发工程师","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"技术研发部","fam":"岗位族","seq":"技术研发序列","sup":"","std":"研发工程师","ab":"2/2","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2025-11-07 15:49:59","eff":"2025-11-10","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"技术中心","d4":"技术研发部","d5":"","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"技术研发部","act":2,"bud":2},{"id":"GW01440","nm":"礼品跟单员","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"国际内包礼品部","fam":"岗位族","seq":"职能序列","sup":"","std":"跟单","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2025-08-25 10:32:38","eff":"2025-08-25","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国际事业部","d4":"国际供应链中心","d5":"国际内包礼品部","d6":"","d7":"","d8":"","lv":"员工级","lvs":"","dep":"国际供应链中心","act":1,"bud":1},{"id":"GW01231","nm":"营销助理","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"国际美奢营销部","fam":"岗位族","seq":"职能序列","sup":"","std":"助理","ab":"2/2","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2025-07-17 14:03:54","eff":"2025-07-18","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国际事业部","d4":"国际美奢营销部","d5":"","d6":"","d7":"","d8":"","lv":"员工级","lvs":"","dep":"国际美奢营销部","act":2,"bud":2},{"id":"GW01404","nm":"大客户服务主管","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"国际大客户部","fam":"岗位族","seq":"职能序列","sup":"","std":"主管","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2025-05-26 10:16:27","eff":"2025-05-26","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国际事业部","d4":"国际营销中心","d5":"国际大客户部","d6":"","d7":"","d8":"","lv":"主管级","lvs":"","dep":"国际营销中心","act":1,"bud":1},{"id":"GW01317","nm":"客服服务文员","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"国际大客户部","fam":"岗位族","seq":"职能序列","sup":"","std":"文员","ab":"2/2","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2025-05-21 11:00:57","eff":"2025-05-21","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国际事业部","d4":"国际营销中心","d5":"国际大客户部","d6":"","d7":"","d8":"","lv":"员工级","lvs":"","dep":"国际营销中心","act":2,"bud":2},{"id":"GW0135","nm":"船务专员","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"国际营销中心","fam":"岗位族","seq":"职能序列","sup":"国际营销中心总监","std":"船务专员","ab":"2/2","rel":"","pt":"0","st":"已启用","ct":"admin","ctm":"2025-05-21 11:00:24","eff":"2025-05-21","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国际事业部","d4":"国际营销中心","d5":"","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"国际营销中心","act":2,"bud":2},{"id":"GW00210","nm":"跟单专员","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"国际交付部","fam":"岗位族","seq":"技术研发序列","sup":"","std":"PE工程师","ab":"2/3","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2025-04-02 11:53:39","eff":"2025-04-02","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国际事业部","d4":"国际供应链中心","d5":"国际交付部","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"国际供应链中心","act":2,"bud":3},{"id":"GW01368","nm":"管理专员","co":"深圳市龙衍文创产品有限公司","coS":"龙衍文创","org":"总经办","fam":"岗位族","seq":"职能序列","sup":"","std":"管理专员","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2025-04-01 18:34:11","eff":"2025-04-01","d1":"柏星龙集团","d2":"深圳市柏星龙产业投资控股有限公司","d3":"深圳市龙衍文创产品有限公司","d4":"总经办","d5":"","d6":"","d7":"","d8":"","lv":"员工级","lvs":"","dep":"总经办","act":1,"bud":1},{"id":"GW00188","nm":"采购专员","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"国际供应链中心","fam":"岗位族","seq":"职能序列","sup":"国际供应链中心总监","std":"采购专员","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"admin","ctm":"2025-04-01 14:07:20","eff":"2025-04-01","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国际事业部","d4":"国际供应链中心","d5":"","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"国际供应链中心","act":1,"bud":1},{"id":"GW01321","nm":"采购专员","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"国际内包礼品部","fam":"岗位族","seq":"职能序列","sup":"","std":"采购专员","ab":"3/3","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2025-04-01 14:06:49","eff":"2025-04-01","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国际事业部","d4":"国际供应链中心","d5":"国际内包礼品部","d6":"","d7":"","d8":"","lv":"员工级","lvs":"","dep":"国际供应链中心","act":3,"bud":3},{"id":"GW01319","nm":"跟单主管","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"国际交付部","fam":"岗位族","seq":"职能序列","sup":"","std":"主管","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2025-04-01 14:04:48","eff":"2025-04-01","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国际事业部","d4":"国际供应链中心","d5":"国际交付部","d6":"","d7":"","d8":"","lv":"主管级","lvs":"","dep":"国际供应链中心","act":1,"bud":1},{"id":"GW01314","nm":"外贸业务员","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"国际大客户部","fam":"岗位族","seq":"职能序列","sup":"","std":"业务员","ab":"2/2","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2025-04-01 11:58:47","eff":"2025-04-01","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国际事业部","d4":"国际营销中心","d5":"国际大客户部","d6":"","d7":"","d8":"","lv":"员工级","lvs":"","dep":"国际营销中心","act":2,"bud":2},{"id":"GW01313","nm":"客户服务专员","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"国际营销三部","fam":"岗位族","seq":"职能序列","sup":"","std":"专员","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2025-04-01 11:58:07","eff":"2025-04-01","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国际事业部","d4":"国际营销中心","d5":"国际营销三部","d6":"","d7":"","d8":"","lv":"员工级","lvs":"","dep":"国际营销中心","act":1,"bud":1},{"id":"GW01312","nm":"客户服务专员","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"国际营销二部","fam":"岗位族","seq":"职能序列","sup":"","std":"专员","ab":"3/3","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2025-04-01 11:57:13","eff":"2025-04-01","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国际事业部","d4":"国际营销中心","d5":"国际营销二部","d6":"","d7":"","d8":"","lv":"员工级","lvs":"","dep":"国际营销中心","act":3,"bud":3},{"id":"GW00251","nm":"审计监察部经理","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"审计监察部","fam":"岗位族","seq":"管理序列","sup":"董事长","std":"经理","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"admin","ctm":"2025-04-01 11:48:22","eff":"2025-04-01","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"审计监察部","d4":"","d5":"","d6":"","d7":"","d8":"","lv":"经理级","lvs":"经理级,","dep":"（未填四级部门）","act":1,"bud":1},{"id":"GW0134","nm":"资源管理经理","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"资源管理部","fam":"岗位族","seq":"管理序列","sup":"资源管理中心总监","std":"经理","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"柳慧","ctm":"2025-04-01 11:47:02","eff":"2025-04-01","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"资源管理中心","d4":"资源管理部","d5":"","d6":"","d7":"","d8":"","lv":"经理级","lvs":"经理级,","dep":"资源管理部","act":1,"bud":1},{"id":"GW00284","nm":"资源管理中心总监","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"资源管理中心","fam":"岗位族","seq":"管理序列","sup":"","std":"总监","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"柳慧","ctm":"2025-04-01 11:46:10","eff":"2025-04-01","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"资源管理中心","d4":"","d5":"","d6":"","d7":"","d8":"","lv":"总监级","lvs":"总监级,","dep":"（未填四级部门）","act":1,"bud":1},{"id":"GW00465","nm":"保洁","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"行政部","fam":"岗位族","seq":"职能序列","sup":"行政部经理","std":"清洁工","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"王伟锋","ctm":"2025-04-01 11:33:51","eff":"2025-04-01","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"人力资源与行政中心","d4":"行政部","d5":"","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"行政部","act":1,"bud":1},{"id":"GW00344","nm":"财经管理中心总监","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"财经管理中心","fam":"岗位族","seq":"管理序列","sup":"总裁","std":"总监","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"王伟锋","ctm":"2025-04-01 11:03:24","eff":"2025-04-01","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"财经管理中心","d4":"","d5":"","d6":"","d7":"","d8":"","lv":"总监级","lvs":"总监级,","dep":"（未填四级部门）","act":1,"bud":1},{"id":"GW01303","nm":"税务会计","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"财务管理部","fam":"岗位族","seq":"职能序列","sup":"","std":"税务会计","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2025-04-01 10:48:25","eff":"2025-04-01","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"财经管理中心","d4":"财务管理部","d5":"","d6":"","d7":"","d8":"","lv":"员工级","lvs":"","dep":"财务管理部","act":1,"bud":1},{"id":"GW0126","nm":"审计师","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"审计监察部","fam":"岗位族","seq":"职能序列","sup":"审计监察部经理","std":"审计专员","ab":"2/2","rel":"","pt":"0","st":"已启用","ct":"admin","ctm":"2025-04-01 10:46:06","eff":"2025-04-01","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"审计监察部","d4":"","d5":"","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"（未填四级部门）","act":2,"bud":2},{"id":"GW01220","nm":"产品助理","co":"深圳市龙衍文创产品有限公司","coS":"龙衍文创","org":"产品部","fam":"岗位族","seq":"职能序列","sup":"","std":"助理","ab":"0/1","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2025-02-18 16:50:15","eff":"2025-02-18","d1":"柏星龙集团","d2":"深圳市柏星龙产业投资控股有限公司","d3":"深圳市龙衍文创产品有限公司","d4":"产品部","d5":"","d6":"","d7":"","d8":"","lv":"员工级","lvs":"","dep":"产品部","act":0,"bud":1},{"id":"GW01163","nm":"董事长","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"董事会办公室","fam":"岗位族","seq":"管理序列","sup":"","std":"董事长","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2024-09-02 15:34:13","eff":"2024-09-02","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"董事会办公室","d4":"","d5":"","d6":"","d7":"","d8":"","lv":"总裁级","lvs":"总裁级,","dep":"（未填四级部门）","act":1,"bud":1},{"id":"BZGW0016","nm":"招聘专员","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"人力资源组","fam":"岗位族","seq":"职能序列","sup":"","std":"招聘专员","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"赵曼霖","ctm":"2024-06-26 18:44:28","eff":"2024-06-26","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"人力资源与行政中心","d4":"人力资源部","d5":"人力资源组","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"人力资源部","act":1,"bud":1},{"id":"GW01111","nm":"产品经理","co":"深圳市龙衍文创产品有限公司","coS":"龙衍文创","org":"产品部","fam":"岗位族","seq":"管理序列","sup":"","std":"经理","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2024-05-23 16:24:13","eff":"2024-05-23","d1":"柏星龙集团","d2":"深圳市柏星龙产业投资控股有限公司","d3":"深圳市龙衍文创产品有限公司","d4":"产品部","d5":"","d6":"","d7":"","d8":"","lv":"经理级","lvs":"经理级,","dep":"产品部","act":1,"bud":1},{"id":"GW01110","nm":"总经理","co":"深圳市龙衍文创产品有限公司","coS":"龙衍文创","org":"总经办","fam":"岗位族","seq":"管理序列","sup":"","std":"总经理","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"黄丽萍","ctm":"2024-05-23 16:22:43","eff":"2024-05-23","d1":"柏星龙集团","d2":"深圳市柏星龙产业投资控股有限公司","d3":"深圳市龙衍文创产品有限公司","d4":"总经办","d5":"","d6":"","d7":"","d8":"","lv":"总监级","lvs":"总监级,","dep":"总经办","act":1,"bud":1},{"id":"GW0163","nm":"打样员","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"国际工程部","fam":"岗位族","seq":"技术研发序列","sup":"打样主管","std":"打样员","ab":"3/4","rel":"","pt":"0","st":"已启用","ct":"admin","ctm":"1999-01-01 00:24:14","eff":"1999-01-01 00:24:14","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国际事业部","d4":"国际供应链中心","d5":"国际工程部","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"国际供应链中心","act":3,"bud":4},{"id":"GW00303","nm":"规划工程师","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"国际工程部","fam":"岗位族","seq":"技术研发序列","sup":"国际工程部经理","std":"工程师","ab":"3/3","rel":"","pt":"0","st":"已启用","ct":"王伟锋","ctm":"2021-09-30 14:15:50","eff":"2021-09-30","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国际事业部","d4":"国际供应链中心","d5":"国际工程部","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"国际供应链中心","act":3,"bud":3},{"id":"GW00825","nm":"专职司机","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"行政部","fam":"岗位族","seq":"职能序列","sup":"","std":"司机","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"柳慧","ctm":"2023-07-28 11:03:11","eff":"2023-07-28","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"人力资源与行政中心","d4":"行政部","d5":"","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"行政部","act":1,"bud":1},{"id":"GW0069","nm":"财务部经理","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"财务部","fam":"岗位族","seq":"管理序列","sup":"","std":"经理","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"admin","ctm":"1999-01-01 00:24:14","eff":"1999-01-01 00:24:14","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"财经管理中心","d4":"财务部","d5":"","d6":"","d7":"","d8":"","lv":"经理级","lvs":"经理级,","dep":"财务部","act":1,"bud":1},{"id":"GW00294","nm":"项目工程师","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"国际工程部","fam":"岗位族","seq":"技术研发序列","sup":"国际工程部经理","std":"工程师","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"柳慧","ctm":"2021-09-17 14:14:44","eff":"2021-09-17","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国际事业部","d4":"国际供应链中心","d5":"国际工程部","d6":"","d7":"","d8":"","lv":"主管级","lvs":"主管级,","dep":"国际供应链中心","act":1,"bud":1},{"id":"GW0177","nm":"管理专员","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"国际事业部","fam":"岗位族","seq":"职能序列","sup":"国际事业部总经理","std":"管理专员","ab":"0/1","rel":"","pt":"0","st":"已启用","ct":"admin","ctm":"1999-01-01 00:24:14","eff":"1999-01-01 00:24:14","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国际事业部","d4":"","d5":"","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"（未填四级部门）","act":0,"bud":1},{"id":"GW0006","nm":"国际事业部总经理","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"国际事业部","fam":"岗位族","seq":"管理序列","sup":"总裁","std":"总监","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"admin","ctm":"1999-01-01 00:24:14","eff":"1999-01-01 00:24:14","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国际事业部","d4":"","d5":"","d6":"","d7":"","d8":"","lv":"总监级","lvs":"总监级,","dep":"（未填四级部门）","act":1,"bud":1},{"id":"GW0082","nm":"管理专员","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"国际供应链中心","fam":"岗位族","seq":"职能序列","sup":"国际供应链中心总监","std":"管理专员","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"admin","ctm":"1999-01-01 00:24:14","eff":"1999-01-01 00:24:14","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国际事业部","d4":"国际供应链中心","d5":"","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"国际供应链中心","act":1,"bud":1},{"id":"GW00189","nm":"国际工程部经理","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"国际工程部","fam":"岗位族","seq":"管理序列","sup":"国际供应链中心总监","std":"经理","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"admin","ctm":"1999-01-01 00:24:14","eff":"1999-01-01 00:24:14","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国际事业部","d4":"国际供应链中心","d5":"国际工程部","d6":"","d7":"","d8":"","lv":"经理级","lvs":"经理级,","dep":"国际供应链中心","act":1,"bud":1},{"id":"GW00295","nm":"打样主管","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"国际工程部","fam":"岗位族","seq":"技术研发序列","sup":"国际工程部经理","std":"打样员","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"柳慧","ctm":"2021-09-18 10:45:19","eff":"2021-09-18","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"国际事业部","d4":"国际供应链中心","d5":"国际工程部","d6":"","d7":"","d8":"","lv":"主管级","lvs":"主管级,","dep":"国际供应链中心","act":1,"bud":1},{"id":"GW0122","nm":"成本会计","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"财务部","fam":"岗位族","seq":"职能序列","sup":"","std":"会计","ab":"2/2","rel":"","pt":"0","st":"已启用","ct":"admin","ctm":"1999-01-01 00:24:14","eff":"1999-01-01 00:24:14","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"财经管理中心","d4":"财务部","d5":"","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"财务部","act":2,"bud":2},{"id":"GW0113","nm":"费用会计","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"财务部","fam":"岗位族","seq":"职能序列","sup":"","std":"会计","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"admin","ctm":"1999-01-01 00:24:14","eff":"1999-01-01 00:24:14","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"财经管理中心","d4":"财务部","d5":"","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"财务部","act":1,"bud":1},{"id":"GW00467","nm":"前台文员","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"行政部","fam":"岗位族","seq":"职能序列","sup":"行政部经理","std":"文员","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"王伟锋","ctm":"2022-02-16 07:54:11","eff":"2022-02-16","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"人力资源与行政中心","d4":"行政部","d5":"","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"行政部","act":1,"bud":1},{"id":"GW00468","nm":"行政专员","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"行政部","fam":"岗位族","seq":"职能序列","sup":"行政部经理","std":"行政专员","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"王伟锋","ctm":"2022-02-16 07:54:41","eff":"2022-02-16","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"人力资源与行政中心","d4":"行政部","d5":"","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"行政部","act":1,"bud":1},{"id":"GW00470","nm":"电工兼司机","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"行政部","fam":"岗位族","seq":"职能序列","sup":"行政部经理","std":"司机","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"王伟锋","ctm":"2022-02-16 07:55:31","eff":"2022-02-16","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"人力资源与行政中心","d4":"行政部","d5":"","d6":"","d7":"","d8":"","lv":"员工级","lvs":"员工级,","dep":"行政部","act":1,"bud":1},{"id":"GW0009","nm":"董事会秘书","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"董事会办公室","fam":"岗位族","seq":"管理序列","sup":"董事长","std":"董事会秘书","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"admin","ctm":"1999-01-01 00:24:14","eff":"1999-01-01 00:24:14","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"董事会办公室","d4":"","d5":"","d6":"","d7":"","d8":"","lv":"总监级","lvs":"总监级,","dep":"（未填四级部门）","act":1,"bud":1},{"id":"GW00222","nm":"总裁","co":"深圳市柏星龙创意包装股份有限公司","coS":"深圳柏星龙","org":"总裁办公室","fam":"岗位族","seq":"管理序列","sup":"董事长","std":"总裁","ab":"1/1","rel":"","pt":"0","st":"已启用","ct":"admin","ctm":"2021-01-11 11:54:20","eff":"2021-01-11","d1":"柏星龙集团","d2":"深圳市柏星龙创意包装股份有限公司","d3":"总裁办公室","d4":"","d5":"","d6":"","d7":"","d8":"","lv":"总裁级","lvs":"总裁级,","dep":"（未填四级部门）","act":1,"bud":1}];
+const EMPTY_DEPT = '（未填四级部门）';
+const TYPES = ['多人不同部门','多人同一部门','单人','空岗','部门未填'];
+const TYPE_COLOR = {'多人不同部门':'#2f6bff','多人同一部门':'#14b8a6','单人':'#94a3b8','空岗':'#e2e8f0','部门未填':'#f59e0b'};
+const CO_LIST = ['深圳柏星龙','龙衍文创','龙腾创意包装'];
+const COS = [...new Set(POS.map(r=>r.coS))];
+
+const S = { node:'ALL', dept:'', fid:'', fnm:'', type:'', q:'', page:1, size:20, dim:'post' };
+let GLOBAL=null;
+
+const fmt = n => (n==null?'':n).toLocaleString('zh-CN');
+const sumAct = rows => rows.reduce((s,r)=>s+r.act,0);
+const sumBud = rows => rows.reduce((s,r)=>s+r.bud,0);
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'); }
+
+/* ---------- 分组 ---------- */
+function buildGroups(rows){
+  const map = new Map();
+  rows.forEach(r=>{
+    if(!map.has(r.nm)) map.set(r.nm,{name:r.nm,rows:[],depts:new Set(),act:0,bud:0});
+    const g = map.get(r.nm); g.rows.push(r); if(r.d4) g.depts.add(r.d4);
+    g.act += r.act; g.bud += r.bud;
+  });
+  map.forEach(g=>{
+    const dn = g.depts.size;
+    if(g.act===0) g.type='空岗';
+    else if(g.act===1) g.type='单人';
+    else g.type = dn>1?'多人不同部门':(dn===1?'多人同一部门':'部门未填');
+    g.deptN = dn;
+  });
+  return map;
+}
+
+/* ---------- 当前范围取数：公司 + 部门 + 编号 + 名称 ---------- */
+function coRows(){
+  if(!S.node || S.node==='ALL') return POS;
+  const co = S.node.indexOf('|')>-1 ? S.node.split('|')[1] : S.node;
+  return POS.filter(r=>r.coS===co);
+}
+function nodeRows(){
+  let rows = coRows();
+  if(S.dept) rows = rows.filter(r=>(r.d4||EMPTY_DEPT)===S.dept);
+  if(S.fid){ const q=S.fid.trim().toLowerCase(); if(q) rows = rows.filter(r=>(r.id||'').toLowerCase().includes(q)); }
+  if(S.fnm){ const q=S.fnm.trim().toLowerCase(); if(q) rows = rows.filter(r=>(r.nm||'').toLowerCase().includes(q)); }
+  return rows;
+}
+function scopeLabel(){
+  const co = (!S.node||S.node==='ALL') ? '全部公司' : S.node.split('|')[1];
+  const bits = [co];
+  if(S.dept) bits.push(S.dept);
+  if(S.fid.trim()) bits.push('编号含「'+S.fid.trim()+'」');
+  if(S.fnm.trim()) bits.push('名称含「'+S.fnm.trim()+'」');
+  if(S.type) bits.push(S.type);
+  return bits.join(' · ');
+}
+function pathOf(key){
+  if(key==='ALL') return '集团合计';
+  const p = key.split('|');
+  if(p[0]==='co') return p[1];
+  if(p[0]==='d3') return p[1]+' / '+p[2];
+  return p[1]+(p[2]?' / '+p[2]:'')+' / '+p[3];
+}
+
+/* ---------- 公司下拉 ---------- */
+function syncCoSel(){
+  const co = (!S.node||S.node==='ALL') ? '' : S.node.split('|')[1];
+  const sel = document.getElementById('fCo');
+  sel.innerHTML = '<option value=""'+(co?'':' selected')+'>全部公司</option>'+
+    COS.map(c=>`<option value="${esc(c)}"${c===co?' selected':''}>${esc(c)}（${POS.filter(r=>r.coS===c).length}）</option>`).join('');
+  syncDeptSel();
+}
+function syncDeptSel(){
+  const sel = document.getElementById('fDept');
+  const rows = coRows();
+  const m = new Map();
+  rows.forEach(r=>{ const d=r.d4||EMPTY_DEPT; m.set(d,(m.get(d)||0)+1); });
+  const list = [...m.entries()].sort((a,b)=>{
+    if(a[0]===EMPTY_DEPT) return 1; if(b[0]===EMPTY_DEPT) return -1; return b[1]-a[1];
+  });
+  if(S.dept && !m.has(S.dept)) S.dept='';
+  sel.innerHTML = '<option value=""'+(S.dept?'':' selected')+'>全部部门（'+list.length+'）</option>'+
+    list.map(([d,n])=>`<option value="${esc(d)}"${d===S.dept?' selected':''}>${esc(d)}（${n}）</option>`).join('');
+}
+document.getElementById('fCo').addEventListener('change',e=>{
+  const co = e.target.value;
+  S.node = co ? 'co|'+co : 'ALL';
+  S.dept=''; S.page=1;
+  syncDeptSel(); render();
+});
+
+/* ---------- KPI 卡片 ---------- */
+function nameGroups(rows){
+  const m = new Map();
+  rows.forEach(r=>{
+    if(!m.has(r.nm)) m.set(r.nm,{name:r.nm,rows:[],act:0,bud:0,depts:new Set(),cos:new Set()});
+    const o = m.get(r.nm); o.rows.push(r); o.act += r.act; o.bud += r.bud;
+    if(r.d4) o.depts.add(r.d4); if(r.coS) o.cos.add(r.coS);
+  });
+  return m;
+}
+function toggleGrp(tr){
+  tr.classList.toggle('open');
+  const kid = tr.nextElementSibling;
+  if(kid && kid.classList.contains('kid')) kid.classList.toggle('show');
+}
+function cardStats(rows){
+  const uniq = new Set(rows.map(r=>r.id+'|'+r.nm)).size;
+  const act = sumAct(rows), bud = sumBud(rows);
+  const depts = new Set(rows.filter(r=>r.d4).map(r=>r.d4)).size;
+  const ng = nameGroups(rows);
+  let multiN=0, multiAct=0, multiIds=0;
+  ng.forEach(o=>{ if(o.act>1){ multiN++; multiAct+=o.act; multiIds+=o.rows.length; } });
+  return {uniq, act, bud, over:act-bud, depts, multi:multiN, multiAct, multiIds, nameN:ng.size||0,
+    zero:rows.filter(r=>r.act===0).length, n:rows.length,
+    d3n:new Set(rows.filter(r=>r.d3).map(r=>r.d3)).size,
+    d5n:new Set(rows.filter(r=>r.d5).map(r=>r.d5)).size,
+    unfilled:rows.filter(r=>!r.d4).length};
+}
+function renderKPIs(rows){
+  const k = cardStats(rows);
+  const pc = (a,b) => b? (a/b*100).toFixed(1)+'%' : '0.0%';
+  const cards = [
+    {kind:'pos', title:'岗位数', v:fmt(k.uniq),
+      sub:`<span><i>在职岗位</i><b>${fmt(k.n-k.zero)}</b></span><span><i>空岗</i><b>${fmt(k.zero)}</b></span>`,
+      meta:'按 岗位编号 + 岗位名称 去重'},
+    {kind:'bud', title:'编制数', triple:
+      `<div><i>计划编制</i><b>${fmt(k.bud)}</b></div>
+       <div><i>在编人数</i><b>${fmt(k.act)}</b></div>
+       <div><i>${k.over>=0?'超编':'缺编'}</i><b class="${k.over>0?'over':(k.over<0?'under':'zero')}">${k.over>0?'+':''}${fmt(k.over)}</b></div>`,
+      bar:(()=>{const r=k.bud?k.act/k.bud*100:0,p=Math.min(100,r);
+        const col=k.over>0?'#ef4444':(k.over<0?'#f59e0b':'#2f6bff');
+        return `<div class="barline"><span>到岗率</span><span class="bar"><i style="width:${p.toFixed(1)}%;background:${col}"></i></span><b style="color:${col}">${r.toFixed(1)}%</b></div>`;})(),
+      meta:'实际在职 / 岗位编制 左右值拆解'},
+    {kind:'dept', title:'部门数', v:fmt(k.depts),
+      sub:`<span><i>三级部门</i><b>${fmt(k.d3n)}</b></span><span><i>五级部门</i><b>${fmt(k.d5n)}</b></span><span><i>未填四级</i><b>${fmt(k.unfilled)}</b></span>`,
+      meta:'按四级部门去重'},
+    {kind:'multi', title:'一岗多人的岗位数', v:fmt(k.multi),
+      sub:`<span><i>对应在编</i><b>${fmt(k.multiAct)} 人</b></span><span><i>涉及岗位编号</i><b>${fmt(k.multiIds)} 条</b></span><span><i>占名称数</i><b>${pc(k.multi,k.nameN)}</b></span>`,
+      meta:'按岗位名称归并：同一名称合计在编 ≥ 2 人算 1 个岗位'}
+  ];
+  document.getElementById('kpis').innerHTML = cards.map(c=>{
+    const body = c.triple ? `<div class="triple">${c.triple}</div>${c.bar||''}` : `<div class="v">${c.v}</div><div class="subs">${c.sub}</div>`;
+    return `<div class="kpi" role="button" tabindex="0" onclick="openCard('${c.kind}')"
+      onkeydown="if(event.key==='Enter')openCard('${c.kind}')">
+      <div class="t">${c.title}<span class="go">查看口径 ›</span></div>
+      ${body}
+      <div class="meta">${c.meta}</div></div>`;
+  }).join('');
+  document.getElementById('pillScope').textContent = scopeLabel()+' · '+k.uniq+' 个岗位 · '+k.act+' 人';
+}
+
+/* ---------- 弹窗 ---------- */
+function openModal(){ document.getElementById('modal').classList.add('on'); }
+function closeModal(){ document.getElementById('modal').classList.remove('on'); }
+function renderModal(title, sub, defHTML, cols, tbody, sumText, headHTML){
+  document.getElementById('mTitle').textContent = title;
+  document.getElementById('mPath').textContent = sub;
+  const d = document.getElementById('mDef');
+  if(defHTML){ d.innerHTML = defHTML; d.style.display='block'; } else { d.innerHTML=''; d.style.display='none'; }
+  document.getElementById('mtbl').querySelector('thead').innerHTML = headHTML || ('<tr>'+cols.map(c=>`<th>${c}</th>`).join('')+'</tr>');
+  document.getElementById('mtbl').querySelector('tbody').innerHTML = tbody;
+  document.getElementById('mSum').textContent = sumText;
+  openModal();
+}
+
+/* 卡片口径弹窗 */
+const CARD_DEF = {
+  pos: {
+    title:'岗位数',
+    fields:'<code>岗位编号*</code>（A 列）、<code>岗位名称*</code>（B 列）',
+    logic:'去重计数：<code>COUNT(DISTINCT 岗位编号 + "|" + 岗位名称)</code>。源表一岗一行且岗位编号唯一，因此等于有效行数；若出现「同编号不同名」的脏数据，此口径会自动计入两条。',
+    out:'当前筛选范围内的唯一岗位个数'
+  },
+  bud: {
+    title:'编制数',
+    fields:'<code>实际在职/岗位编制</code>（I 列，文本 "x/y"）',
+    logic:'拆分后 <code>在编人数 = Σ x</code>、<code>计划编制 = Σ y</code>、<code>超编 = Σx − Σy</code>（负数即缺编）。292 行全部可解析，无异常串。',
+    out:'计划编制 / 在编人数 / 超编（缺编）三个值'
+  },
+  dept: {
+    title:'部门数',
+    fields:'<code>四级部门</code>（S 列）',
+    logic:'去重计数：<code>COUNT(DISTINCT 四级部门)</code>，<b>空白不参与计数</b>，避免把"未填"当成一个部门。三级 / 五级部门数同法。',
+    out:'覆盖的四级部门个数（含未填行数作为单独提示）'
+  },
+  multi: {
+    title:'一岗多人的岗位数',
+    fields:'<code>岗位名称*</code>（B 列）为分组键、<code>实际在职/岗位编制</code> 左值为人数',
+    logic:'<b>先按岗位名称归并</b>（不同编号、不同部门、同一名称视为同一岗位），再判断：<code>SUM(在编) ≥ 2 → 计 1 个岗位</code>。<b>不按岗位编号计数</b>——例如「包装设计师」在源表有 12 个岗位编号、共 38 人，这里只算 <b>1 个岗位</b>。<br>明细可展开：每个岗位名称下逐条列出岗位编号 / 公司 / 部门 / 在职 / 编制 / 差额。',
+    out:'按名称归并后的岗位个数、对应在编人数、涉及的岗位编号条数'
+  }
+};
+/* ---------- 一岗多人弹窗：排序 ---------- */
+let MS = {key:'ids', dir:-1};
+function multiSorted(){
+  const arr = (window.__multi||[]).slice();
+  const k = MS.key, d = MS.dir;
+  const val = o => k==='ids'? o.rows.length : k==='act'? o.act : k==='bud'? o.bud : (o.act-o.bud);
+  arr.sort((a,b)=>{
+    const r = (k==='nm') ? String(a.name).localeCompare(String(b.name),'zh') : (val(a)-val(b));
+    if(r) return r*d;
+    return (b.act-a.act) || (b.rows.length-a.rows.length) || String(a.name).localeCompare(String(b.name),'zh');
+  });
+  return arr;
+}
+function multiHead(){
+  const th=(k,label,num)=>{
+    const on = MS.key===k;
+    const arrow = on? `<span class="sarr">${MS.dir<0?'▼':'▲'}</span>` : '<span class="sarr ghost">↕</span>';
+    return `<th class="sortable${num?' num':''}${on?' on':''}" onclick="sortMulti('${k}')" title="按「${label}」排序，再次点击切换升降">${label}${arrow}</th>`;
+  };
+  return '<tr>'+th('nm','岗位名称')+th('ids','岗位编号数',1)
+    +'<th>公司</th><th>涉及四级部门</th>'
+    +th('act','在编人数',1)+th('bud','计划编制',1)+th('df','差额',1)+'</tr>';
+}
+function multiBody(list){
+  list = list || multiSorted();
+  return list.map(o=>{
+    const kids = o.rows.slice().sort((a,b)=>b.act-a.act||a.id.localeCompare(b.id));
+    const kidRows = kids.map(r=>{
+      const df = r.act-r.bud, c = df>0?'#ef4444':(df<0?'#16a34a':'#94a3b8');
+      return `<tr><td>${r.id}</td><td>${r.coS}</td><td>${esc(r.d3)}</td>
+        <td>${esc(r.d4||EMPTY_DEPT)}</td><td class="num">${r.act}</td><td class="num">${r.bud}</td>
+        <td class="num" style="color:${c}">${df>0?'+':''}${df}</td></tr>`;
+    }).join('');
+    const dn = o.depts.size, df = o.act-o.bud;
+    const dc = df>0?'#ef4444':(df<0?'#16a34a':'#94a3b8');
+    return `<tr class="grp" onclick="toggleGrp(this)" title="点击展开该岗位下的岗位编号明细">
+      <td><span class="car">▸</span><b>${esc(o.name)}</b></td>
+      <td class="num"><b>${o.rows.length}</b></td>
+      <td>${[...o.cos].join(' / ')}</td>
+      <td>${dn? esc([...o.depts].join(' / ')) : '<span style="color:#fbbf24">（四级部门全空）</span>'}</td>
+      <td class="num"><b>${o.act}</b></td>
+      <td class="num">${o.bud}</td>
+      <td class="num" style="color:${dc};font-weight:600">${df>0?'+':''}${df}</td></tr>
+      <tr class="kid"><td colspan="7"><table class="subtbl"><thead><tr>
+        <th>岗位编号</th><th>公司</th><th>三级部门</th><th>四级部门</th>
+        <th class="num">在职</th><th class="num">计划编制</th><th class="num">差额</th>
+      </tr></thead><tbody>${kidRows}</tbody></table></td></tr>`;
+  }).join('');
+}
+function multiSum(list){
+  const ids = list.reduce((s,o)=>s+o.rows.length,0), ppl = list.reduce((s,o)=>s+o.act,0);
+  return '岗位 '+list.length+' 个（按岗位名称归并）｜ 涉及岗位编号 '+ids+' 条 ｜ 在编合计 '+ppl+' 人 ｜ 点行展开明细，点表头可切换排序';
+}
+function sortMulti(k){
+  if(MS.key===k){ MS.dir = -MS.dir; } else { MS.key=k; MS.dir = (k==='nm')?1:-1; }
+  const list = multiSorted();
+  const t = document.getElementById('mtbl');
+  t.querySelector('thead').innerHTML = multiHead();
+  t.querySelector('tbody').innerHTML = multiBody(list);
+  document.getElementById('mSum').textContent = multiSum(list);
+}
+
+function openCard(kind){
+  const rows = nodeRows();
+  const d = CARD_DEF[kind];
+  const scope = scopeLabel();
+  const def = `<div class="r"><div class="k">取数字段</div><div class="v">${d.fields}</div></div>
+    <div class="r"><div class="k">计算逻辑</div><div class="v">${d.logic}</div></div>
+    <div class="r"><div class="k">输出</div><div class="v">${d.out}</div></div>
+    <div class="r"><div class="k">数据范围</div><div class="v">${esc(scope)} · ${rows.length} 条岗位记录</div></div>`;
+
+  if(kind==='pos'){
+    const uniq = new Set(rows.map(r=>r.id+'|'+r.nm)).size;
+    const tb = rows.slice().sort((a,b)=>a.id.localeCompare(b.id)).map((r,i)=>
+      `<tr class="${i%2?'z':''}"><td>${r.id}</td><td>${esc(r.nm)}</td><td>${r.coS}</td>
+       <td>${esc(r.d3)}</td><td>${esc(r.d4||EMPTY_DEPT)}</td>
+       <td class="num">${r.act}</td><td class="num">${r.bud}</td></tr>`).join('');
+    renderModal('岗位数 · 口径与明细', scope+' ｜ '+rows.length+' 行 → 去重 '+uniq+' 个岗位', def,
+      ['岗位编号','岗位名称','公司','三级部门','四级部门','在编','计划编制'], tb,
+      '记录行 '+rows.length+' ｜ 按「编号+名称」去重 '+uniq+' 个岗位');
+  }
+
+  if(kind==='bud'){
+    const act=sumAct(rows), bud=sumBud(rows);
+    const tb = rows.slice().sort((a,b)=>(b.act-b.bud)-(a.act-a.bud)).map((r,i)=>{
+      const df = r.act-r.bud;
+      const cls = df>0?'#ef4444':(df<0?'#16a34a':'#94a3b8');
+      return `<tr class="${i%2?'z':''}"><td>${r.id}</td><td>${esc(r.nm)}</td><td>${r.coS}</td>
+        <td>${esc(r.d4||EMPTY_DEPT)}</td><td class="num">${r.act}</td><td class="num">${r.bud}</td>
+        <td class="num" style="color:${cls};font-weight:600">${df>0?'+':''}${df}</td></tr>`;
+    }).join('');
+    renderModal('编制数 · 口径与明细', scope+' ｜ 计划 '+bud+' ｜ 在编 '+act+' ｜ '+(act-bud>=0?'超编 +':'缺编 ')+(act-bud), def,
+      ['岗位编号','岗位名称','公司','四级部门','在编(x)','计划编制(y)','差额(x−y)'], tb,
+      '计划编制 '+bud+' ｜ 在编人数 '+act+' ｜ 差额 '+(act-bud>0?'+':'')+(act-bud)+' 人 ｜ 超编 '+rows.filter(r=>r.act>r.bud).length+' 个岗位 / 缺编 '+rows.filter(r=>r.act<r.bud).length+' 个岗位');
+  }
+
+  if(kind==='dept'){
+    const m = new Map();
+    rows.forEach(r=>{ if(!r.d4) return;
+      if(!m.has(r.d4)) m.set(r.d4,{d3:new Set(),n:0,a:0,b:0});
+      const o=m.get(r.d4); o.n++; o.a+=r.act; o.b+=r.bud; if(r.d3) o.d3.add(r.d3);
+    });
+    const list = [...m.entries()].sort((a,b)=>b[1].a-a[1].a);
+    const tb = list.map(([d,o],i)=>
+      `<tr class="${i%2?'z':''}"><td>${esc(d)}</td><td>${esc([...o.d3].join(' / '))}</td>
+       <td class="num">${o.n}</td><td class="num">${o.a}</td><td class="num">${o.b}</td></tr>`).join('');
+    const unfilled = rows.filter(r=>!r.d4).length;
+    renderModal('部门数 · 口径与明细', scope+' ｜ 覆盖 '+list.length+' 个四级部门（未填 '+unfilled+' 行不计）', def,
+      ['四级部门','所属三级部门','岗位数','在编','计划编制'], tb,
+      '四级部门 '+list.length+' 个 ｜ 岗位 '+list.reduce((s,x)=>s+x[1].n,0)+' 个 ｜ 在编 '+list.reduce((s,x)=>s+x[1].a,0)+' 人 ｜ 未填四级部门 '+unfilled+' 行');
+  }
+
+  if(kind==='multi'){
+    const ng = nameGroups(rows);
+    window.__multi = [...ng.values()].filter(o=>o.act>1);
+    MS.key = 'ids'; MS.dir = -1;
+    const list = multiSorted();
+    const ppl = list.reduce((s,o)=>s+o.act,0);
+    renderModal('一岗多人 · 口径与明细', scope+' ｜ '+list.length+' 个岗位（按名称）｜ 在编 '+ppl+' 人', def,
+      ['岗位名称','岗位编号数','公司','涉及四级部门','在编人数','计划编制','差额'],
+      multiBody(list), multiSum(list), multiHead());
+  }
+}
+
+document.getElementById('modal').addEventListener('click', e=>{ if(e.target.id==='modal') closeModal(); });
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeModal(); });
+
+/* ---------- 表格 ---------- */
+const COLS_SRC = ['岗位编号','岗位名称','所属公司','所属组织','岗位族','岗位序列','上级岗位','标准岗位','实际在职/岗位编制','关联职务','兼职人员','状态','创建人','创建时间','生效日期','一级部门','二级部门','三级部门','四级部门','五级部门','六级部门','七级部门','八级部门','岗位级别','岗位级别集合'];
+const KEYS_SRC = ['id','nm','co','org','fam','seq','sup','std','ab','rel','pt','st','ct','ctm','eff','d1','d2','d3','d4','d5','d6','d7','d8','lv','lvs'];
+const COLS_MULTI = ['岗位ID','岗位名称','公司','岗位所属部门','在编人数','岗位编制','员工工号','员工姓名','员工所属部门','部门数','多人类型'];
+const KEYS_MULTI = ['id','nm','coS','dep','act','bud','__e1','__e2','__e3','deptN','type'];
+
+function typedRows(){
+  const base = nodeRows();
+  const g = buildGroups(base);
+  return base.map(r=>{
+    const grp = g.get(r.nm);
+    return Object.assign({}, r, {type:grp.type, deptN:grp.deptN, gAct:grp.act});
+  });
+}
+function visibleRows(){
+  let rows = typedRows();
+  if(S.type) rows = rows.filter(r=>r.type===S.type);
+  return rows;
+}
+function tabMode(){ return S.dim==='dept' ? 'dept' : 'all'; }
+function tableRows(){
+  return visibleRows().slice().sort((a,b)=>a.id.localeCompare(b.id));
+}
+function cell(r,k){
+  if(k==='__e1'||k==='__e2'||k==='__e3') return '<span style="color:#4a5f70">源表无此字段</span>';
+  let v = r[k];
+  if(k==='ab') v = r.act+' / '+r.bud;
+  if(k==='type'){const cls = v==='多人不同部门'?'md':(v==='多人同一部门'?'sd':(v==='单人'?'si':'no'));return `<span class="tag2 ${cls}">${v}</span>`;}
+  if(v===undefined||v===null||v==='') return '<span style="color:#4a5f70">—</span>';
+  return esc(v);
+}
+function renderTable(){
+  if(S.dim==='dept') return renderTableDept();
+  const rows = tableRows();
+  const mode = 'all';
+  const isSrc = true;
+  const cols = isSrc?COLS_SRC:COLS_MULTI, keys = isSrc?KEYS_SRC:KEYS_MULTI;
+
+  document.getElementById('tbl').querySelector('thead').innerHTML =
+    '<tr>'+cols.map(c=>`<th>${c}</th>`).join('')+'</tr>';
+
+  const total = rows.length;
+  const pages = Math.max(1,Math.ceil(total/S.size));
+  if(S.page>pages) S.page=pages;
+  const start=(S.page-1)*S.size;
+  const view = rows.slice(start,start+S.size);
+
+  document.getElementById('tbl').querySelector('tbody').innerHTML = view.map((r,i)=>{
+    const tds = keys.map(k=>{
+      if(k==='deptN') return `<td class="c">${r.deptN??''}</td>`;
+      if(k==='act'||k==='bud'||k==='pt') return `<td class="num">${cell(r,k)}</td>`;
+      return `<td>${cell(r,k)}</td>`;
+    }).join('');
+    return `<tr class="${i%2?'z':''}">${tds}</tr>`;
+  }).join('');
+  document.getElementById('tEmpty').style.display = total?'none':'block';
+  document.getElementById('tbl').style.display = total?'':'none';
+
+  let btns = `<span>共 <b>${fmt(total)}</b> 行 · 第 ${S.page}/${pages} 页</span><div style="flex:1"></div>`;
+  btns += `<button class="pg" onclick="go(${S.page-1})" ${S.page<=1?'disabled':''}>‹</button>`;
+  const win=[]; for(let p=1;p<=pages;p++){ if(p===1||p===pages||Math.abs(p-S.page)<=2) win.push(p); }
+  let last=0;
+  win.forEach(p=>{ if(p-last>1) btns+='<span>…</span>'; btns+=`<button class="pg ${p===S.page?'on':''}" onclick="go(${p})">${p}</button>`; last=p; });
+  btns += `<button class="pg" onclick="go(${S.page+1})" ${S.page>=pages?'disabled':''}>›</button>`;
+  document.getElementById('pager').innerHTML = btns;
+  document.getElementById('fStat').textContent = '当前视图 '+fmt(total)+' 行';
+
+  const noteEl = document.getElementById('tblNote');
+  const scopeRows = nodeRows();
+  const ms = {md:0,sd:0,empty:0,all:0};
+  nameGroups(scopeRows).forEach(o=>{ if(o.act<=1) return; ms.all++;
+    const dn=o.depts.size; if(dn>1) ms.md++; else if(dn===1) ms.sd++; else ms.empty++; });
+  noteEl.innerHTML = '<b>岗位维度：</b>一行一个岗位编号，字段与源文件 Sheet2 完全一致（25 列），按「岗位编号 / 岗位名称 / 所属公司 / 部门 / 多人类型」筛选，未改字段、未改口径。'+
+    '当前范围 '+ms.all+' 个一岗多人岗位 = '+ms.md+'（不同部门）+ '+ms.sd+'（同一部门）+ '+ms.empty+'（四级部门全空）。';
+}
+function go(p){ S.page=p; renderTable(); document.getElementById('tblScroll').scrollTop=0; }
+
+/* ---------- 维度切换 ---------- */
+function setDim(v){
+  S.dim = (v==='dept') ? 'dept' : 'post';
+  S.page = 1;
+  document.querySelectorAll('.ptab').forEach(b=>b.classList.toggle('on', b.dataset.v===S.dim));
+  renderTable();
+}
+
+/* ---------- 部门维度表 ---------- */
+function deptAgg(){
+  const rows = visibleRows();
+  const m = new Map();
+  rows.forEach(r=>{
+    const d = r.d4 || EMPTY_DEPT;
+    if(!m.has(d)) m.set(d,{dep:d, cos:new Set(), d3s:new Set(), names:new Set(),
+      n:0, act:0, bud:0, zero:0, multi:0});
+    const o = m.get(d);
+    o.n++; o.act+=r.act; o.bud+=r.bud;
+    o.names.add(r.nm); o.cos.add(r.coS); if(r.d3) o.d3s.add(r.d3);
+    if(r.act===0) o.zero++;
+  });
+  const nm = new Map();
+  rows.forEach(r=>{
+    const d = r.d4 || EMPTY_DEPT, k = d+'\u0001'+r.nm;
+    nm.set(k,(nm.get(k)||0)+r.act);
+  });
+  nm.forEach((act,k)=>{ if(act>1){ const d=k.split('\u0001')[0]; const o=m.get(d); if(o) o.multi++; } });
+  return [...m.values()].sort((a,b)=>b.act-a.act || b.n-a.n);
+}
+function renderTableDept(){
+  const list = deptAgg();
+  window.__deptList = list;
+  document.getElementById('tbl').querySelector('thead').innerHTML =
+    '<tr><th>四级部门</th><th>所属公司</th><th>三级部门</th>'+
+    '<th class="num">岗位数</th><th class="num">岗位名称数</th><th class="num">在编人数</th>'+
+    '<th class="num">计划编制</th><th class="num">超编/缺编</th><th class="num">空岗</th>'+
+    '<th class="num">一岗多人</th><th class="c">明细</th></tr>';
+
+  const total = list.length;
+  const pages = Math.max(1,Math.ceil(total/S.size));
+  if(S.page>pages) S.page=pages;
+  const start = (S.page-1)*S.size;
+  const view = list.slice(start, start+S.size);
+
+  document.getElementById('tbl').querySelector('tbody').innerHTML = view.map((o,i)=>{
+    const idx = start+i, df = o.act-o.bud;
+    const col = df>0?'#ef4444':(df<0?'#f59e0b':'#6b7280');
+    return `<tr class="${i%2?'z':''}">
+      <td><b>${esc(o.dep)}</b></td>
+      <td>${[...o.cos].join(' / ')}</td>
+      <td>${[...o.d3s].map(esc).join(' / ')||'<span style="color:#c0c7d2">—</span>'}</td>
+      <td class="num">${fmt(o.n)}</td>
+      <td class="num">${fmt(o.names.size)}</td>
+      <td class="num"><b>${fmt(o.act)}</b></td>
+      <td class="num">${fmt(o.bud)}</td>
+      <td class="num" style="color:${col};font-weight:600">${df>0?'+':''}${df}</td>
+      <td class="num">${o.zero}</td>
+      <td class="num">${o.multi}</td>
+      <td class="c"><button class="mini2" onclick="drillDept(${idx})">查看岗位</button></td>
+    </tr>`;
+  }).join('');
+
+  document.getElementById('tEmpty').style.display = total?'none':'block';
+  document.getElementById('tbl').style.display = total?'':'none';
+
+  let btns = `<span>共 <b>${fmt(total)}</b> 个部门 · 第 ${S.page}/${pages} 页</span><div style="flex:1"></div>`;
+  btns += `<button class="pg" onclick="go(${S.page-1})" ${S.page<=1?'disabled':''}>‹</button>`;
+  const win=[]; for(let p=1;p<=pages;p++){ if(p===1||p===pages||Math.abs(p-S.page)<=2) win.push(p); }
+  let last=0;
+  win.forEach(p=>{ if(p-last>1) btns+='<span>…</span>'; btns+=`<button class="pg ${p===S.page?'on':''}" onclick="go(${p})">${p}</button>`; last=p; });
+  btns += `<button class="pg" onclick="go(${S.page+1})" ${S.page>=pages?'disabled':''}>›</button>`;
+  document.getElementById('pager').innerHTML = btns;
+  document.getElementById('fStat').textContent = '当前视图 '+fmt(total)+' 个部门';
+  document.getElementById('nDept').textContent = total;
+
+  const act = list.reduce((s,o)=>s+o.act,0), bud = list.reduce((s,o)=>s+o.bud,0);
+  const n = list.reduce((s,o)=>s+o.n,0);
+  document.getElementById('tblNote').innerHTML =
+    '<b>部门维度：</b>按 <code>四级部门</code> 汇总当前筛选范围内的岗位，'+fmt(n)+' 个岗位归并为 '+fmt(total)+' 个部门。'+
+    '在编 '+fmt(act)+' 人、计划编制 '+fmt(bud)+'、超编 '+(act-bud>0?'+':'')+fmt(act-bud)+'。'+
+    '点「查看岗位」可下钻到该部门的岗位明细（会自动回填上方「部门」筛选）。';
+}
+function drillDept(i){
+  const o = (window.__deptList||[])[i]; if(!o) return;
+  S.dept = o.dep; S.page = 1;
+  syncDeptSel();
+  setDim('post');
+}
+
+/* ---------- 导出 ---------- */
+function download(text, name){
+  const blob = new Blob([text],{type:'text/csv;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name; a.click(); URL.revokeObjectURL(a.href);
+}
+function exportCSV(){
+  if(S.dim==='dept'){
+    const list = deptAgg();
+    const head = ['四级部门','所属公司','三级部门','岗位数','岗位名称数','在编人数','计划编制','超编缺编','空岗','一岗多人'];
+    const lines = [head.join(',')];
+    const e = v => '"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+    list.forEach(o=>{
+      lines.push([o.dep,[...o.cos].join('/'),[...o.d3s].join('/'),o.n,o.names.size,o.act,o.bud,o.act-o.bud,o.zero,o.multi].map(e).join(','));
+    });
+    download('\ufeff'+lines.join('\r\n'), '部门维度汇总_'+scopeLabel().replace(/[\/\s·「」]/g,'_')+'.csv');
+    return;
+  }
+  const rows = tableRows();
+  const mode = tabMode();
+  const isSrc = true;
+  const cols = isSrc?COLS_SRC:COLS_MULTI, keys = isSrc?KEYS_SRC:KEYS_MULTI;
+  const e = v => '"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+  const lines = [cols.map(e).join(',')];
+  rows.forEach(r=>{
+    lines.push(keys.map(k=>{
+      if(k==='__e1'||k==='__e2'||k==='__e3') return e('');
+      if(k==='ab') return e(r.act+'/'+r.bud);
+      return e(r[k]);
+    }).join(','));
+  });
+  download('\ufeff'+lines.join('\r\n'), '岗位明细_'+scopeLabel().replace(/[\/\s·「」]/g,'_')+'.csv');
+}
+
+/* ---------- 筛选 ---------- */
+function resetFilters(){
+  S.node='ALL'; S.dept=''; S.fid=''; S.fnm=''; S.type=''; S.page=1;
+  document.getElementById('fId').value='';
+  document.getElementById('fNm').value='';
+  document.getElementById('fType').value='';
+  syncCoSel();
+  render();
+}
+
+/* ---------- 左侧菜单：视图切换 ---------- */
+let CURVIEW = 'ledger';
+const DS = { cat:'', fea:'', typ:'', q:'' };
+
+function switchPage(v){
+  CURVIEW = v;
+  document.querySelectorAll('.navi').forEach(b=>b.classList.toggle('on', b.dataset.view===v));
+  document.getElementById('viewLedger').classList.toggle('on', v==='ledger');
+  document.getElementById('viewDuty').classList.toggle('on', v==='duty');
+  if(v==='duty'){
+    document.getElementById('h1t').textContent = '岗位职责分析 · AI 场景挖掘';
+    document.getElementById('h1sub').textContent =
+      '292 个岗位归为 11 个业务类目 → 反推 18 个 AI 可落地场景（9 高可行 / 9 中可行）· 场景属推断建议，落地前需业务访谈校准';
+    renderDuty();
+  }else{
+    document.getElementById('h1t').textContent = '岗位台账明细';
+    document.getElementById('h1sub').textContent =
+      '数据源：〈深圳总部〉岗位管理_2026-12-09.xlsx ｜ 292 个启用岗位 / 333 人在职 ｜ 卡片可点击查看口径与明细';
+    render();
+  }
+}
+
+/* ---------- 岗位职责分析：类目 → AI 场景挖掘 ---------- */
+const NAMECAT = {"3D动画师": "创意设计", "AI专员": "IT数字化", "ERP工程师": "IT数字化", "IE工程师": "生产工艺", "IT主管": "IT数字化", "IT产品工程师": "IT数字化", "IT实习生": "IT数字化", "IT工程师": "IT数字化", "MC专员": "供应链采购", "PC专员": "供应链采购", "PMC专员": "供应链采购", "QE": "生产工艺", "SQE": "供应链采购", "专职司机": "人力行政", "产品主管": "产品项目", "产品助理": "产品项目", "产品经理": "产品项目", "产品设计师": "创意设计", "产品部经理": "产品项目", "人力资源与行政中心总监": "人力行政", "人力资源专员": "人力行政", "人力资源专员（储备）": "人力行政", "人力资源主管": "人力行政", "人力资源经理": "人力行政", "企业文化专员": "人力行政", "体系专员": "法务合规", "供应链专员": "供应链采购", "保洁": "人力行政", "信息管理部经理": "IT数字化", "内包装工程师": "生产工艺", "内包跟单员": "供应链采购", "创意中心代理副总裁": "创意设计", "创意官": "创意设计", "创意指导": "创意设计", "创意设计中心总监": "创意设计", "前台文员": "人力行政", "副总裁": "经营决策", "助理包装设计师": "创意设计", "助理卡牌设计师": "创意设计", "助理品牌策略师": "品牌内容", "助理工程师": "生产工艺", "助理研发工程师": "生产工艺", "助理营销顾问": "营销销售", "助理规划工程师": "生产工艺", "包装设计师": "创意设计", "卡牌事业部总监": "经营决策", "卡牌制造项目经理": "产品项目", "卡牌工艺设计师": "创意设计", "司机": "人力行政", "品保主管": "生产工艺", "品牌策略中心总监": "品牌内容", "品牌策略师": "品牌内容", "品牌策略指导": "品牌内容", "品牌运营专员": "品牌内容", "商务专员": "人力行政", "国内供应链中心总监": "供应链采购", "国内供应链管理中心总监助理": "供应链采购", "国内质量管理部经理": "生产工艺", "国际事业部总经理": "经营决策", "国际供应链中心总监": "供应链采购", "国际工程部经理": "生产工艺", "国际营销中心总监": "营销销售", "外贸业务员": "营销销售", "大客户服务主管": "营销销售", "大客户营销顾问": "营销销售", "大客户部经理": "营销销售", "子公司会计": "财务经营", "子公司财务经理": "财务经营", "实习生（品牌策略师）": "品牌内容", "实习生（营销顾问）": "营销销售", "审计师": "财务经营", "审计监察部经理": "财务经营", "客户服务专员": "营销销售", "客服工程师": "营销销售", "客服服务文员": "营销销售", "工程部经理": "生产工艺", "市场推广专员": "品牌内容", "市场部经理兼总裁秘书": "品牌内容", "平面设计师": "创意设计", "应用系统工程师": "IT数字化", "开单员": "营销销售", "开发工程师": "IT数字化", "往来会计（应收）": "财务经营", "总经理": "经营决策", "总经理助理": "经营决策", "总裁": "经营决策", "总裁助理": "经营决策", "总裁助理兼任茶叶包装事业部总监": "经营决策", "总裁助理兼经营管理中心总监": "经营决策", "总账会计兼涉外会计": "财务经营", "意大利营销部经理": "营销销售", "成本会计": "财务经营", "战略与市场中心总监": "品牌内容", "战略专员": "经营决策", "打样主管": "生产工艺", "打样员": "生产工艺", "打样组长": "生产工艺", "技术中心总监": "生产工艺", "技术经理": "生产工艺", "报价员": "供应链采购", "招聘专员": "人力行政", "招聘培训实习生": "人力行政", "插画师": "创意设计", "文件制作师": "创意设计", "文件制作组长": "创意设计", "新品类交付主管": "供应链采购", "新媒体拍摄与剪辑（储）": "品牌内容", "新媒体运营专员": "品牌内容", "新媒体运营专员（储）": "品牌内容", "日化事业部经理": "经营决策", "材料采购专员": "供应链采购", "柏叔工作室首席品牌专家": "品牌内容", "核价员": "供应链采购", "法务主管": "法务合规", "流程专员": "法务合规", "流程管理经理": "法务合规", "海外推广专员": "品牌内容", "渠道开发专员": "营销销售", "渠道开发助理": "营销销售", "渠道开发经理": "营销销售", "渲染师": "创意设计", "物流专员": "供应链采购", "生产制造高级总经理": "生产工艺", "电商运营专员": "营销销售", "电工兼司机": "生产工艺", "研发助理": "生产工艺", "研发工程师": "生产工艺", "礼品跟单员": "营销销售", "礼品项目经理": "营销销售", "税务会计": "财务经营", "稽查核算专员": "财务经营", "空间设计师": "创意设计", "管理专员": "人力行政", "组织与人资主管": "人力行政", "组织与招聘主管": "人力行政", "终端部经理": "营销销售", "经管专员": "财务经营", "经管专员（储）": "财务经营", "结构工程师": "生产工艺", "美国子公司业务总监": "营销销售", "船务专员": "供应链采购", "营销助理": "营销销售", "营销经理": "营销销售", "营销运营专员": "品牌内容", "营销部经理": "营销销售", "营销顾问": "营销销售", "营销顾问（校招储备）": "营销销售", "董事会秘书": "经营决策", "董事长": "经营决策", "董事长助理": "经营决策", "董事长助理（储）": "经营决策", "董事长秘书": "经营决策", "薪酬绩效专员": "人力行政", "薪酬绩效实习生": "人力行政", "行政专员": "人力行政", "规划一组项目经理": "产品项目", "规划三组项目经理": "产品项目", "规划二组项目经理": "产品项目", "规划工程师": "生产工艺", "计划与采购部经理": "供应链采购", "设备工程师": "生产工艺", "设计师（校招储备）": "创意设计", "证券事务专员": "财务经营", "财务实习生": "财务经营", "财务管理主管": "财务经营", "财务部经理": "财务经营", "财经管理中心总监": "财务经营", "费用会计": "财务经营", "资料管理员": "人力行政", "资源开发专员": "供应链采购", "资源管理中心总监": "经营决策", "资源管理助理（校招储备）": "经营决策", "资源管理经理": "经营决策", "资金管理兼出纳": "财务经营", "跟单专员": "供应链采购", "跟单主管": "供应链采购", "酒类事业部总监": "经营决策", "酒类交付主管": "供应链采购", "采购专员": "供应链采购", "采购专员（储）": "供应链采购", "采购主管": "供应链采购", "采购管理经理": "供应链采购", "销售服务专员": "营销销售", "销售管理专员": "营销销售", "销售运营部经理": "营销销售", "集团出纳": "财务经营", "项目工程师": "生产工艺", "项目经理": "产品项目", "食品包装事业部总监": "经营决策", "首席创意官": "创意设计"};
+const CATTXT = {
+  '创意设计':'包装 / 平面 / 空间 / 插画 / 印前文件制作',
+  'IT数字化':'IT 运维、系统实施、内部开发',
+  '品牌内容':'品牌策略、市场推广、新媒体内容',
+  '营销销售':'销售、渠道、电商、客服、外贸',
+  '供应链采购':'采购、计划、跟单、物流、报价核价',
+  '产品项目':'产品规划与项目管理',
+  '生产工艺':'研发、结构、打样、工艺、质量、设备',
+  '财务经营':'核算、成本、资金、税务、审计、经营分析',
+  '法务合规':'法务、体系、流程',
+  '人力行政':'招聘、薪酬、组织、行政后勤',
+  '经营决策':'高管、事业部、战略、董秘'
+};
+const TYPE_CLS = {'内容生成':'si','流程自动化':'sd','数据洞察':'no','人机协同':'md','知识助手':'si'};
+const FEA_CLS  = {'高':'sd','中':'no','低':'md'};
+
+/* 场景库：内容为基于岗位名称/序列/部门的推断建议，源表无职责与流程字段 */
+const SCN = [
+ {id:'S01',nm:'包装视觉方案初稿生成',type:'内容生成',cats:['创意设计'],fea:'高',
+  inc:['设计','创意','插画','渲染','动画','视觉'],
+  gap:'品牌 VI、品类素材库、历史中标方案',prep:'提示词与风格库；生成物版权与客户告知口径',
+  next:'酒类 / 食品 / 日化各选 1 品类，各出 20 稿与原方案 A/B',
+  ask:'设计师单稿耗时占比？客户是否要求声明 AI 参与？'},
+ {id:'S02',nm:'印前文件规范检查与自动制作',type:'流程自动化',cats:['创意设计'],fea:'高',
+  inc:['文件制作','印前','制作'],
+  gap:'刀版 / 工艺 / 色彩规则库，历史错单',prep:'把印前检查清单转成可执行规则',
+  next:'抽 50 份历史文件做规则回归，量化拦截率',
+  ask:'印前返工率与主要错因？谁对最终文件签字？'},
+ {id:'S03',nm:'品牌内容矩阵生产',type:'内容生成',cats:['品牌内容'],fea:'高',
+  inc:['品牌','市场','推广','新媒体','运营','内容','拍摄','剪辑','专家'],
+  gap:'品牌口径卡、素材与案例库',prep:'内容审核流与发布权限',
+  next:'公众号 + 电商详情页两条线先试点 1 个月',
+  ask:'内容产能瓶颈在写作还是审核？'},
+ {id:'S04',nm:'线索识别与跟进助手',type:'人机协同',cats:['营销销售'],fea:'中',
+  gap:'CRM 线索、跟进记录、成交标签',prep:'CRM 数据打通与权限分级',
+  next:'选 1 个销售团队做 2 周影子运行，比对跟进动作',
+  ask:'线索从哪来、谁判定有效？CRM 使用率多少？'},
+ {id:'S05',nm:'客服知识问答与工单归类',type:'人机协同',cats:['营销销售'],fea:'高',
+  inc:['客服','客户服务','服务'],
+  gap:'历史工单、FAQ、客诉分类',prep:'知识库清洗；兜底转人工规则',
+  next:'TOP50 高频问题建库，先做辅助推荐不做直答',
+  ask:'工单在哪个系统？一次解决率现状？'},
+ {id:'S06',nm:'报价核价自动测算与报价单生成',type:'流程自动化',cats:['供应链采购','营销销售'],fea:'中',
+  gap:'BOM、物料价格、工时与损耗参数',prep:'成本参数维护责任人；报价审批链',
+  next:'选 10 个 SKU 双轨试算，比对人工报价偏差',
+  ask:'报价平均耗时？参数由谁维护、多久更新？'},
+ {id:'S07',nm:'采购询比价与供应商风险摘要',type:'数据洞察',cats:['供应链采购'],fea:'中',
+  gap:'供应商台账、历史成交价、资质有效期',prep:'SRM / 采购数据集中',
+  next:'1 个品类试跑，输出询价对比与风险提示',
+  ask:'供应商主数据在哪维护？比价是否强制三家？'},
+ {id:'S08',nm:'交期与跟单异常预警',type:'数据洞察',cats:['供应链采购'],fea:'中',
+  gap:'ERP 生产节点、物流节点、历史延期',prep:'节点数据实时化；预警阈值定义',
+  next:'先定义 5 类可计算预警（超期未开工 / 关键工序滞后等）',
+  ask:'延期主要发生在哪一段？现在靠什么发现？'},
+ {id:'S09',nm:'打样与工艺异常知识库',type:'知识助手',cats:['生产工艺'],fea:'中',
+  gap:'打样记录、返工原因、工艺参数',prep:'异常记录结构化（现象-原因-处置）',
+  next:'近 2 年异常单入库，先做检索不做推理',
+  ask:'打样成功率？异常记录现在存在哪？'},
+ {id:'S10',nm:'质量与客诉归因分析',type:'数据洞察',cats:['生产工艺','供应链采购'],fea:'中',
+  gap:'质检明细、客诉单、批次追溯',prep:'批次追溯链路打通',
+  next:'客诉 TOP10 场景做归因模板，人工校验 20 单',
+  ask:'客诉能否追到批次与工序？'},
+ {id:'S11',nm:'成本毛利分析与自然语言问数',type:'数据洞察',cats:['财务经营'],fea:'高',
+  inc:['会计','成本','经管','财务','核算','审计','税务','预算'],
+  gap:'科目 / 成本中心 / 事业部颗粒度（当前核算颗粒度不足）',prep:'指标口径统一（与数据治理立项合并推进）',
+  next:'以食品事业部毛利率为试点，先跑通 1 张报表的口径',
+  ask:'毛利率差异现在怎么解释？口径由谁拍板？'},
+ {id:'S12',nm:'单据识别与凭证自动入账',type:'流程自动化',cats:['财务经营'],fea:'高',
+  inc:['会计','出纳','费用','税务','核算','财务','资金','往来','总账'],
+  gap:'发票影像、科目映射、历史凭证',prep:'OCR + 规则引擎；异常人工复核队列',
+  next:'费用报销先行，再扩到采购发票三单匹配',
+  ask:'单据量级与差错率？现在几道人工复核？'},
+ {id:'S13',nm:'简历初筛与面试安排',type:'流程自动化',cats:['人力行政'],fea:'高',
+  inc:['招聘','人力','组织'],
+  gap:'JD 文本、历史简历与录用结果',prep:'岗位说明书线上化（已在建）；筛选标准显性化',
+  next:'3 个高频岗位试点，人工复核率 100% 起',
+  ask:'简历量与初筛耗时？用人经理最看重哪 3 条？'},
+ {id:'S14',nm:'制度与流程问答（员工自助）',type:'知识助手',cats:['人力行政','法务合规'],fea:'高',
+  inc:['人力','行政','法务','流程','体系','文化','员工','组织'],
+  gap:'制度文件、流程说明、常见问题',prep:'文档入库与版本管理；引用可溯源',
+  next:'先覆盖考勤 / 报销 / 入职三类高频问题',
+  ask:'员工最常问的 20 个问题是什么？'},
+ {id:'S15',nm:'合同条款初审与风险提示',type:'人机协同',cats:['法务合规'],fea:'中',
+  gap:'合同模板、审查要点、历史争议条款',prep:'法务规则库；最终签署仍由人把关',
+  next:'采购与销售合同两类先行，输出风险清单不替代签署',
+  ask:'合同年均份数？最容易出问题的条款是哪几条？'},
+ {id:'S16',nm:'经营周报与驾驶舱自动生成',type:'数据洞察',cats:['经营决策'],fea:'高',
+  inc:['总经理','总裁','董事长','总监','副总裁','经理','战略','秘书','事业部','官'],
+  gap:'指标字典、各源系统数据、口径责任人',prep:'指标口径统一；数据更新时点固定',
+  next:'周报先自动化 60%，人工只写结论',
+  ask:'周报现在谁做、花多久？哪几个指标最关键？'},
+ {id:'S17',nm:'需求文档与竞品分析辅助',type:'内容生成',cats:['产品项目'],fea:'中',
+  gap:'市场与竞品资料、历史立项文档',prep:'资料库与模板；结论仍需人判断',
+  next:'1 个新品立项试用，比对人工版本质量',
+  ask:'立项材料谁写、周期多长？'},
+ {id:'S18',nm:'内部工具代码与测试用例生成',type:'内容生成',cats:['IT数字化'],fea:'中',
+  gap:'代码规范、仓库权限、测试环境',prep:'研发流程与代码审查机制',
+  next:'从报表取数、单据校验类小工具试点',
+  ask:'IT 人力主要被什么需求占用？'}
+];
+
+function catOf(nm){ return NAMECAT[nm] || '其他'; }
+function catAgg(rows){
+  const m = new Map();
+  rows.forEach(r=>{
+    const k = catOf(r.nm);
+    if(!m.has(k)) m.set(k,{k,rows:[],names:new Set(),idn:new Set(),act:0,bud:0});
+    const o = m.get(k);
+    o.rows.push(r); o.names.add(r.nm); o.idn.add(r.id); o.act += r.act; o.bud += r.bud;
+  });
+  return [...m.values()].sort((a,b)=>b.idn.size-a.idn.size);
+}
+function scnMatch(s, r){
+  if(s.cats.indexOf(catOf(r.nm))<0) return false;
+  if(s.inc && !s.inc.some(k=>r.nm.indexOf(k)>=0)) return false;
+  return true;
+}
+function scnCov(s, rows){
+  const cov = rows.filter(r=> scnMatch(s, r));
+  return {n:new Set(cov.map(r=>r.id)).size, act:cov.reduce((x,r)=>x+r.act,0), names:new Set(cov.map(r=>r.nm)).size};
+}
+function dColor(v){ return v>0?'#ef4444':(v<0?'#16a34a':'#94a3b8'); }
+
+function renderDuty(){
+  const rows = coRows();
+  const cats = catAgg(rows);
+  const scns = SCN.map(s=>Object.assign({}, s, scnCov(s, rows)));
+  const hi = scns.filter(s=>s.fea==='高'), mid = scns.filter(s=>s.fea==='中'), lo = scns.filter(s=>s.fea==='低');
+  const hiCats = new Set(); hi.forEach(s=>s.cats.forEach(c=>hiCats.add(c)));
+  const hiRows = rows.filter(r=>hi.some(s=>scnMatch(s,r)));
+  const hiAct = hiRows.reduce((x,r)=>x+r.act,0), hiN = new Set(hiRows.map(r=>r.id)).size;
+  const totalAct = rows.reduce((x,r)=>x+r.act,0);
+  const pct = totalAct? (hiAct/totalAct*100).toFixed(0)+'%' : '—';
+
+  /* KPI */
+  document.getElementById('dkpis').innerHTML = `
+    <div class="kpi" role="button" tabindex="0" onclick="openDKpi('cat')">
+      <div class="t">岗位类目<span class="go">明细 ▸</span></div>
+      <div class="v">${fmt(cats.length)}<em>类</em></div>
+      <div class="subs">
+        <span><i>覆盖名称</i><b>${fmt(new Set(rows.map(r=>r.nm)).size)} 个</b></span>
+        <span><i>岗位编号</i><b>${fmt(rows.length)} 个</b></span>
+      </div>
+      <div class="meta">按岗位名称关键词归类，序列兜底，用于圈定 AI 场景范围</div>
+    </div>
+    <div class="kpi" role="button" tabindex="0" onclick="openDKpi('scn')">
+      <div class="t">AI 候选场景<span class="go">明细 ▸</span></div>
+      <div class="v">${fmt(scns.length)}<em>个</em></div>
+      <div class="subs">
+        <span><i>高可行</i><b>${hi.length} 个</b></span>
+        <span><i>中可行</i><b>${mid.length} 个</b></span>
+        <span><i>低可行</i><b>${lo.length} 个</b></span>
+      </div>
+      <div class="meta">可行性 = 任务可结构化 × 数据可获得 × 结果可校对</div>
+    </div>
+    <div class="kpi" role="button" tabindex="0" onclick="openDKpi('cov')">
+      <div class="t">高可行场景可覆盖<span class="go">明细 ▸</span></div>
+      <div class="v">${fmt(hiN)}<em>个岗位</em></div>
+      <div class="subs">
+        <span><i>在编人数</i><b>${fmt(hiAct)} 人</b></span>
+        <span><i>占在编</i><b>${pct}</b></span>
+      </div>
+      <div class="meta">覆盖口径：类目 + 关键词双重匹配命中高可行场景，按岗位编号去重</div>
+    </div>
+    <div class="kpi" role="button" tabindex="0" onclick="openDKpi('ready')">
+      <div class="t">数据就绪度<span class="go">明细 ▸</span></div>
+      <div class="v">${fmt(scns.filter(s=>s.gap).length)}<em>/${scns.length} 需补数据</em></div>
+      <div class="subs">
+        <span><i>源表可用字段</i><b>岗位主数据</b></span>
+        <span><i>缺</i><b>职责 / 流程 / 系统数据</b></span>
+      </div>
+      <div class="meta">源表无「职责描述」，场景为推断建议，落地前需 1 轮业务访谈校准</div>
+    </div>`;
+
+  /* 类目矩阵 */
+  document.getElementById('dcats').innerHTML = cats.map(c=>{
+    const sc = scns.filter(s=>s.cats.indexOf(c.k)>=0);
+    const hc = sc.filter(s=>s.fea==='高').length;
+    const top = [...c.names].slice(0,3).join('、');
+    return `<div class="ccard" onclick="openCat('${esc(c.k)}')" title="点击查看该类岗位与候选场景">
+      <div class="cn">${esc(c.k)}<i>${sc.length} 场景</i></div>
+      <div class="cv">${fmt(c.idn.size)}<em>岗位 · ${fmt(c.act)} 人在编</em></div>
+      <div class="cd">${esc(CATTXT[c.k]||'按名称关键词归类')}</div>
+      <div class="cf">高可行 ${hc} 个 ｜ ${esc(top)}…</div></div>`;
+  }).join('');
+
+  /* 筛选下拉 */
+  const fCat = document.getElementById('dFCat'), fFea = document.getElementById('dFFea'), fTyp = document.getElementById('dFTyp');
+  if(!fCat.dataset.done){
+    fCat.innerHTML = '<option value="">全部类目</option>' + cats.map(c=>`<option value="${esc(c.k)}">${esc(c.k)}（${c.idn.size}）</option>`).join('');
+    fFea.innerHTML = '<option value="">全部可行性</option>' + ['高','中','低'].map(k=>`<option value="${k}">${k}可行</option>`).join('');
+    fTyp.innerHTML = '<option value="">全部类型</option>' + [...new Set(SCN.map(s=>s.type))].map(k=>`<option value="${k}">${k}</option>`).join('');
+    fCat.dataset.done = fFea.dataset.done = fTyp.dataset.done = '1';
+  }
+  fCat.value = DS.cat; fFea.value = DS.fea; fTyp.value = DS.typ;
+
+  renderScnTable(scns);
+  document.getElementById('navCntDuty').textContent = SCN.length;
+
+  document.getElementById('dNote').innerHTML =
+    `<b>归类口径：</b>优先按岗位名称关键词匹配（如「会计 / 成本 / 审计」→ 财务经营），无命中时按岗位序列兜底；190 个岗位名称全部归入，建议 HR 抽样 20% 人工校对。`+
+    `<b>场景口径：</b>18 个场景由岗位类目反推，属<b>推断建议</b>而非源表事实；可行性按「任务可结构化 × 数据可获得 × 结果可校对」三分档，未做收益金额估算（源表无工时与成本基线）。`+
+    `落地前需确认：① 各场景现有人工耗时 ② 相关数据在哪个系统、谁维护 ③ 差错责任如何划分 ④ 客户/员工是否要求 AI 披露 ⑤ 先做辅助还是先做替代。`;
+}
+
+function openDKpi(kind){
+  const rows = coRows(), scope = scopeLabel();
+  const cats = catAgg(rows);
+  const scns = SCN.map(s=>Object.assign({}, s, scnCov(s, rows)));
+  const hi = scns.filter(s=>s.fea==='高'), mid = scns.filter(s=>s.fea==='中'), lo = scns.filter(s=>s.fea==='低');
+  const trs = (arr) => arr.map((cells,i)=>'<tr class="'+(i%2?'z':'')+'">'+cells.join('')+'</tr>').join('');
+
+  if(kind==='cat'){
+    const def = `<div class="r"><div class="k">取数字段</div><div class="v"><code>岗位名称*</code>（B 列）为主键；<code>岗位序列</code>（F 列）仅作兜底</div></div>
+      <div class="r"><div class="k">归类规则</div><div class="v">按关键词<b>优先级</b>匹配：创意设计 → IT 数字化 → 品牌内容 → 营销销售 → 供应链采购 → 产品项目 → 生产工艺 → 财务经营 → 法务合规 → 人力行政 → 经营决策；全部未命中时按岗位序列兜底（标「序列兜底」）。</div></div>
+      <div class="r"><div class="k">输出</div><div class="v">各类目的岗位编号数 / 名称数 / 在编 / 计划编制 / 关联 AI 场景数</div></div>
+      <div class="r"><div class="k">数据范围</div><div class="v">${esc(scope)} · ${rows.length} 条岗位记录</div></div>`;
+    const tb = trs(cats.map(c=>{
+      const sc = scns.filter(s=>s.cats.indexOf(c.k)>=0);
+      const hc = sc.filter(s=>s.fea==='高').length;
+      const seen = new Set(), top = [];
+      c.rows.slice().sort((a,b)=>b.act-a.act).forEach(r=>{ if(!seen.has(r.nm)&&top.length<4){ seen.add(r.nm); top.push(r.nm);} });
+      const topTxt = top.join('、');
+      return [`<td><b>${esc(c.k)}</b></td><td>${esc(CATTXT[c.k]||'—')}</td>`,
+        `<td class="num">${c.names.size}</td><td class="num"><b>${c.idn.size}</b></td>`,
+        `<td class="num">${fmt(c.act)}</td><td class="num">${fmt(c.bud)}</td>`,
+        `<td class="num">${sc.length}</td><td class="num">${hc}</td>`,
+        `<td class="wrap">${esc(topTxt)}</td>`];
+    }));
+    renderModal('岗位类目 · 归类口径与明细', scope+' ｜ '+cats.length+' 个类目 / '+rows.length+' 个岗位编号', def,
+      ['类目','口径说明','名称数','岗位数','在编','计划编制','AI 场景','高可行','主要岗位'],
+      tb, '类目 '+cats.length+' 个 ｜ 岗位编号 '+rows.length+' 个 ｜ 在编 '+rows.reduce((x,r)=>x+r.act,0)+' 人 ｜ 归类为关键词匹配，建议抽样 20% 人工校对');
+    return;
+  }
+
+  if(kind==='scn'){
+    const def = `<div class="r"><div class="k">取数字段</div><div class="v">源表无「职责描述」字段，场景由<b>岗位类目</b>反推，属推断建议</div></div>
+      <div class="r"><div class="k">可行性评分</div><div class="v">按三项取低档：<b>任务可结构化</b>（规则/模板是否说清）、<b>数据可获得</b>（所需数据是否已有系统留存）、<b>结果可校对</b>（出错能否低成本发现）。三项均强 → 高；缺 1 项 → 中；缺 2 项以上 → 低。</div></div>
+      <div class="r"><div class="k">输出</div><div class="v">场景总数与高 / 中 / 低分布，以及每个场景覆盖的岗位数与在编人数</div></div>
+      <div class="r"><div class="k">数据范围</div><div class="v">${esc(scope)} · ${rows.length} 条岗位记录</div></div>`;
+    const order = ['高','中','低'];
+    const lst = scns.slice().sort((a,b)=> order.indexOf(a.fea)-order.indexOf(b.fea) || b.n-a.n);
+    const tb = trs(lst.map(s=>[
+      `<td>${s.id}</td><td><b>${esc(s.nm)}</b></td>`,
+      `<td><span class="tag2 ${TYPE_CLS[s.type]||'si'}">${s.type}</span></td>`,
+      `<td>${s.cats.map(esc).join(' / ')}</td>`,
+      `<td class="num">${fmt(s.n)}</td><td class="num"><b>${fmt(s.act)}</b></td>`,
+      `<td><span class="tag2 ${FEA_CLS[s.fea]||'no'}">${s.fea}</span></td>`,
+      `<td class="wrap">${esc(s.next)}</td>`]));
+    renderModal('AI 候选场景 · 评分口径与明细', scope+' ｜ '+scns.length+' 个场景（高 '+hi.length+' / 中 '+mid.length+' / 低 '+lo.length+'）', def,
+      ['编号','场景','类型','覆盖类目','岗位','在编','可行性','下一步建议'],
+      tb, '场景 '+scns.length+' 个 ｜ 高可行 '+hi.length+' ｜ 中可行 '+mid.length+' ｜ 低可行 '+lo.length+' ｜ 未做收益金额估算（无工时与成本基线）');
+    return;
+  }
+
+  if(kind==='cov'){
+    const hiCats = new Set(); hi.forEach(s=>s.cats.forEach(c=>hiCats.add(c)));
+    const cov = rows.filter(r=>hi.some(s=>scnMatch(s,r)));
+    const ids = new Set(cov.map(r=>r.id)).size;
+    const act = cov.reduce((x,r)=>x+r.act,0), allAct = rows.reduce((x,r)=>x+r.act,0);
+    const def = `<div class="r"><div class="k">覆盖口径</div><div class="v">岗位所属类目命中<b>任一高可行场景</b>，且岗位名称命中该场景关键词（二次收窄，避免把管理岗算进一线场景）即计入；按 <code>岗位编号</code> 去重，同一岗位可命中多个场景但只计 1 次</div></div>
+      <div class="r"><div class="k">高可行场景</div><div class="v">${hi.map(s=>`<b>${s.id}</b> ${esc(s.nm)}`).join('；')}</div></div>
+      <div class="r"><div class="k">输出</div><div class="v">覆盖岗位数、在编人数、占全部在编比例（${(allAct?(act/allAct*100).toFixed(1):0)}%）</div></div>
+      <div class="r"><div class="k">数据范围</div><div class="v">${esc(scope)} · ${cov.length} 条岗位记录</div></div>`;
+    const tb = trs(cov.slice().sort((a,b)=>b.act-a.act||a.nm.localeCompare(b.nm,'zh')).map(r=>{
+      const sc = hi.filter(s=>scnMatch(s,r)).map(s=>s.id).join(' / ');
+      return [`<td>${r.id}</td><td><b>${esc(r.nm)}</b></td><td>${esc(catOf(r.nm))}</td>`,
+        `<td>${r.coS}</td><td>${esc(r.d4||EMPTY_DEPT)}</td>`,
+        `<td class="num">${r.act}</td><td class="num">${r.bud}</td>`,
+        `<td class="num" style="color:${dColor(r.act-r.bud)}">${r.act-r.bud>0?'+':''}${r.act-r.bud}</td>`,
+        `<td>${sc}</td>`];
+    }));
+    renderModal('高可行场景覆盖 · 口径与明细', scope+' ｜ 覆盖 '+ids+' 个岗位 / 在编 '+act+' 人', def,
+      ['岗位编号','岗位名称','类目','公司','四级部门','在编','计划编制','差额','可落场景'],
+      tb, '覆盖岗位 '+ids+' 个 ｜ 在编 '+act+' 人 ｜ 占全部在编 '+(allAct?(act/allAct*100).toFixed(1):0)+'% ｜ 岗位可跨场景，此处按岗位去重');
+    return;
+  }
+
+  if(kind==='ready'){
+    const def = `<div class="r"><div class="k">可用字段</div><div class="v"><code>岗位编号 / 岗位名称 / 所属公司 / 所属组织 / 一~八级部门 / 岗位族 / 序列 / 级别 / 标准岗位 / 上级岗位 / 在职编制 / 状态</code>——均为<b>岗位主数据</b></div></div>
+      <div class="r"><div class="k">缺失字段</div><div class="v">职责描述、工作流程与耗时、业务量、系统操作日志、绩效与差错记录——<b>源表全部没有</b>，因此无法做基线测算与 ROI</div></div>
+      <div class="r"><div class="k">判定逻辑</div><div class="v">每个场景标注其所需数据；凡所需数据不在源表可用字段内，即计为「需补数据」。当前 ${scns.filter(s=>s.gap).length}/${scns.length} 个场景需补</div></div>
+      <div class="r"><div class="k">数据范围</div><div class="v">${esc(scope)} · 场景为推断建议，落地前需 1 轮业务访谈校准</div></div>`;
+    const tb = trs(scns.slice().sort((a,b)=>['高','中','低'].indexOf(a.fea)-['高','中','低'].indexOf(b.fea)).map(s=>[
+      `<td>${s.id}</td><td><b>${esc(s.nm)}</b></td>`,
+      `<td><span class="tag2 ${FEA_CLS[s.fea]||'no'}">${s.fea}</span></td>`,
+      `<td class="wrap">${esc(s.gap)}</td>`,
+      `<td class="wrap">${esc(s.prep)}</td>`,
+      `<td class="wrap" style="color:#2559dd">${esc(s.ask)}</td>`]));
+    renderModal('数据就绪度 · 缺口清单', scope+' ｜ '+scns.filter(s=>s.gap).length+'/'+scns.length+' 个场景需补数据', def,
+      ['编号','场景','可行性','关键数据缺口','落地前置','需向业务确认'],
+      tb, '源表可用字段仅岗位主数据 ｜ '+scns.length+' 个场景全部依赖外部数据 ｜ 建议先补：工时、业务量、系统操作日志');
+    return;
+  }
+}
+
+function renderScnTable(scns){
+  let list = scns.slice();
+  if(DS.cat) list = list.filter(o=>o.cats.indexOf(DS.cat)>=0);
+  if(DS.fea) list = list.filter(o=>o.fea===DS.fea);
+  if(DS.typ) list = list.filter(o=>o.type===DS.typ);
+  const q = DS.q.trim().toLowerCase();
+  if(q) list = list.filter(o=>(o.nm+o.gap+o.prep+o.next+o.cats.join('')).toLowerCase().indexOf(q)>=0);
+
+  document.getElementById('dtbl').querySelector('thead').innerHTML =
+    '<tr><th>场景</th><th>类型</th><th>覆盖类目</th><th class="num">岗位</th><th class="num">在编</th>'+
+    '<th>可行性</th><th>关键数据缺口</th><th>落地前置</th><th>下一步建议</th></tr>';
+
+  const body = list.map(o=>{
+    const i = SCN.indexOf(SCN.filter(x=>x.id===o.id)[0]);
+    return `<tr class="grp" onclick="openScn('${o.id}')" title="点击查看该场景的判断依据与覆盖岗位">
+      <td class="scol"><span class="car">▸</span><b>${esc(o.nm)}</b></td>
+      <td><span class="tag2 ${TYPE_CLS[o.type]||'si'}">${o.type}</span></td>
+      <td>${o.cats.map(esc).join(' / ')}</td>
+      <td class="num">${fmt(o.n)}</td>
+      <td class="num"><b>${fmt(o.act)}</b></td>
+      <td><span class="tag2 ${FEA_CLS[o.fea]||'no'}">${o.fea}</span></td>
+      <td class="wrap">${esc(o.gap)}</td>
+      <td class="wrap">${esc(o.prep)}</td>
+      <td class="wrap" style="color:#2559dd">${esc(o.next)}</td></tr>`;
+  }).join('');
+
+  document.getElementById('dtbl').querySelector('tbody').innerHTML = body;
+  document.getElementById('dEmpty').style.display = list.length? 'none':'';
+  document.getElementById('dCount').textContent = list.length;
+  const act = list.reduce((s,o)=>s+o.act,0);
+  document.getElementById('dStat').textContent = `${list.length} 个场景 · 覆盖岗位累计 ${list.reduce((s,o)=>s+o.n,0)} 个（岗位可跨场景）· 在编累计 ${act} 人次`;
+  window.__scnList = list;
+}
+
+function openScn(id){
+  const rows = coRows(), scope = scopeLabel();
+  const s = SCN.filter(x=>x.id===id)[0];
+  if(!s) return;
+  const cov = rows.filter(r=> scnMatch(s, r))
+    .slice().sort((a,b)=>b.act-a.act||a.nm.localeCompare(b.nm,'zh'));
+  const ids = new Set(cov.map(r=>r.id)).size, act = cov.reduce((x,r)=>x+r.act,0);
+  const def = `<div class="r"><div class="k">场景编号</div><div class="v">${s.id}　<span class="tag2 ${TYPE_CLS[s.type]||'si'}">${s.type}</span>　<span class="tag2 ${FEA_CLS[s.fea]||'no'}">${s.fea}可行</span></div></div>
+    <div class="r"><div class="k">适用类目</div><div class="v">${s.cats.map(esc).join(' / ')}　<span style="color:#8b95a5">（${cov.length} 条岗位记录 / 在编 ${act} 人）</span></div></div>
+    <div class="r"><div class="k">关键数据缺口</div><div class="v">${esc(s.gap)}</div></div>
+    <div class="r"><div class="k">落地前置</div><div class="v">${esc(s.prep)}</div></div>
+    <div class="r"><div class="k">下一步建议</div><div class="v" style="color:#2559dd">${esc(s.next)}</div></div>
+    <div class="r"><div class="k">需确认</div><div class="v">${esc(s.ask)}</div></div>
+    <div class="r"><div class="k">数据范围</div><div class="v">${esc(scope)} · 场景为推断建议，源表无职责与流程字段</div></div>`;
+  const tb = cov.map((r,i)=>`<tr class="${i%2?'z':''}"><td>${r.id}</td><td>${esc(r.nm)}</td><td>${r.coS}</td>
+    <td>${esc(r.d4||EMPTY_DEPT)}</td><td class="num">${r.act}</td><td class="num">${r.bud}</td>
+    <td class="num" style="color:${dColor(r.act-r.bud)}">${r.act-r.bud>0?'+':''}${r.act-r.bud}</td></tr>`).join('');
+  renderModal(s.nm, s.id+' ｜ '+scope+' ｜ 覆盖 '+ids+' 个岗位 / 在编 '+act+' 人', def,
+    ['岗位编号','岗位名称','公司','四级部门','在编','计划编制','差额'], tb,
+    '覆盖岗位编号 '+ids+' 条 ｜ 在编 '+act+' 人 ｜ 数据缺口：'+s.gap);
+}
+
+function openCat(cat){
+  const rows = coRows().filter(r=>catOf(r.nm)===cat);
+  const sc = SCN.filter(s=>s.cats.indexOf(cat)>=0);
+  const ids = new Set(rows.map(r=>r.id)).size, act = rows.reduce((x,r)=>x+r.act,0);
+  const def = `<div class="r"><div class="k">类目说明</div><div class="v">${esc(CATTXT[cat]||'按岗位名称关键词归类')}</div></div>
+    <div class="r"><div class="k">归类依据</div><div class="v">岗位名称关键词匹配 → 未命中时按岗位序列兜底；当前范围 ${ids} 个岗位编号 / 在编 ${act} 人</div></div>
+    <div class="r"><div class="k">候选场景</div><div class="v">${sc.map(s=>`<b>${s.id} ${esc(s.nm)}</b>（${s.fea}可行）`).join('；')||'暂无'}</div></div>`;
+  const tb = rows.slice().sort((a,b)=>b.act-a.act||a.nm.localeCompare(b.nm,'zh')).map((r,i)=>
+    `<tr class="${i%2?'z':''}"><td>${r.id}</td><td>${esc(r.nm)}</td><td>${r.seq}</td><td>${esc(r.d4||EMPTY_DEPT)}</td>
+     <td class="num">${r.act}</td><td class="num">${r.bud}</td></tr>`).join('');
+  renderModal(cat+' · 类目岗位清单', scopeLabel()+' ｜ '+ids+' 个岗位 / 在编 '+act+' 人', def,
+    ['岗位编号','岗位名称','岗位序列','四级部门','在编','计划编制'], tb,
+    '该类目 '+ids+' 个岗位编号 ｜ 在编 '+act+' 人 ｜ 关联 '+sc.length+' 个 AI 场景');
+}
+
+function resetDuty(){
+  DS.cat=''; DS.fea=''; DS.typ=''; DS.q='';
+  document.getElementById('dFCat').value='';
+  document.getElementById('dFFea').value='';
+  document.getElementById('dFTyp').value='';
+  document.getElementById('dFQ').value='';
+  renderDuty();
+}
+function exportScn(){
+  const list = window.__scnList || [];
+  const head = ['场景编号','场景名称','类型','覆盖类目','覆盖岗位数','在编人数','可行性','关键数据缺口','落地前置','下一步建议','需确认'];
+  const lines = [head.join(',')];
+  list.forEach(o=>{
+    const cells=[o.id,o.nm,o.type,o.cats.join('/'),o.n,o.act,o.fea,o.gap,o.prep,o.next,o.ask];
+    lines.push(cells.map(v=>{ const t=String(v==null?'':v); return /[",\n]/.test(t)? '"'+t.replace(/"/g,'""')+'"' : t; }).join(','));
+  });
+  const blob = new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'AI场景清单_'+scopeLabel().replace(/[\/\\:*?"<>|]/g,'_')+'.csv';
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+/* ---------- 总渲染 ---------- */
+function render(){
+  const rows = nodeRows();
+  const groups = buildGroups(rows);
+  renderKPIs(rows);
+  document.getElementById('nDetail').textContent = rows.length;
+  renderTable();
+  if(CURVIEW==='duty') renderDuty();
+}
+
+/* ---------- 启动 ---------- */
+GLOBAL = buildGroups(POS);
+
+syncCoSel();
+setDim('post');
+render();
+
+document.getElementById('fType').addEventListener('change',e=>{S.type=e.target.value;S.page=1;render();});
+document.getElementById('fDept').addEventListener('change',e=>{S.dept=e.target.value;S.page=1;render();});
+document.getElementById('fId').addEventListener('input',e=>{
+  clearTimeout(window.__it); window.__it=setTimeout(()=>{S.fid=e.target.value;S.page=1;render();},220);
+});
+document.getElementById('fNm').addEventListener('input',e=>{
+  clearTimeout(window.__nt); window.__nt=setTimeout(()=>{S.fnm=e.target.value;S.page=1;render();},220);
+});
+document.getElementById('dFCat').addEventListener('change',e=>{DS.cat=e.target.value;renderDuty();});
+document.getElementById('dFFea').addEventListener('change',e=>{DS.fea=e.target.value;renderDuty();});
+document.getElementById('dFTyp').addEventListener('change',e=>{DS.typ=e.target.value;renderDuty();});
+document.getElementById('dFQ').addEventListener('input',e=>{
+  clearTimeout(window.__dqt);
+  window.__dqt=setTimeout(()=>{DS.q=e.target.value;renderDuty();},200);
+});
+renderDuty();
+</script>
+</body>
+</html>
